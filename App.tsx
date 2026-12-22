@@ -8,11 +8,11 @@ import { AccountScreen, BookScreen, CommunityScreen, HomeScreen, StoreScreen } f
 type Tab = 'home' | 'library' | 'store' | 'community' | 'account';
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: 'home', label: 'Início' },
-  { id: 'library', label: 'Biblioteca' },
-  { id: 'store', label: 'Loja' },
-  { id: 'community', label: 'Comunidade' },
-  { id: 'account', label: 'Mais' },
+  { id: 'home', label: '⌂ Início' },
+  { id: 'library', label: '▦ Biblioteca' },
+  { id: 'store', label: '🛍 Loja' },
+  { id: 'community', label: '👥 Comunidade' },
+  { id: 'account', label: '☰ Mais' },
 ];
 
 export default function App() {

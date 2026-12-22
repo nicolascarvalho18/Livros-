@@ -22,8 +22,8 @@ export function AuraChat() {
   if (!open) {
     return (
       <Pressable style={styles.fab} onPress={() => setOpen(true)}>
-        <Text style={styles.fabText}>Aura</Text>
-        <Text style={styles.fabSub}>me pede um livro</Text>
+        <Text style={styles.fabAvatar}>👩🏽‍🏫</Text><View><Text style={styles.fabText}>Aura</Text>
+        <Text style={styles.fabSub}>me pede um livro</Text></View>
       </Pressable>
     );
   }
@@ -49,7 +49,8 @@ export function AuraChat() {
 }
 
 const styles = StyleSheet.create({
-  fab: { position: 'absolute', right: 16, bottom: 92, backgroundColor: '#171722', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12, borderWidth: 1, borderColor: '#F5C518' },
+  fabAvatar: { fontSize: 34, marginRight: 10 },
+  fab: { flexDirection: 'row', alignItems: 'center', position: 'absolute', right: 16, bottom: 92, backgroundColor: '#171722', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12, borderWidth: 1, borderColor: '#F5C518' },
   fabText: { color: '#FFFFFF', fontWeight: '800' },
   fabSub: { color: '#9AA0B4', fontSize: 12 },
   panel: { position: 'absolute', right: 16, left: 16, bottom: 92, backgroundColor: '#171722', borderRadius: 18, padding: 16, borderWidth: 1, borderColor: '#2A2A3A' },
