@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { addPost, currentUser, listPosts, login, logout, register, type CommunityPost, type User } from '../services/auth';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { books, type Book } from '../data/books';
 import { BookCard } from '../components/BookCard';
 
-export function HomeScreen({ onOpenBook }: { onOpenBook: (book: Book) => void }) {
+export function HomeScreen({ onOpenBook, onGoAccount }: { onOpenBook: (book: Book) => void; onGoAccount: () => void }) {
+  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => { currentUser().then(setUser); }, []);
   return (
     <ScrollView style={styles.page}>
       <View style={styles.heroRow}>
@@ -16,10 +19,21 @@ export function HomeScreen({ onOpenBook }: { onOpenBook: (book: Book) => void })
       </View>
       <View style={styles.search}><Text style={styles.searchText}>⌕  Pesquisar livros na AURA</Text></View>
       <View style={styles.helloCard}>
-        <Text style={styles.helloTitle}>🛍  Olá, Nicolas</Text>
-        <Text style={styles.body}>Publique e venda seus livros direto na AURA, e leia em dupla com quem você ama.</Text>
-        <Pressable style={styles.orangeButton}><Text style={styles.orangeButtonText}>Ver a loja</Text></Pressable>
-        <Pressable style={styles.outlineButton}><Text style={styles.outlineButtonText}>Minha biblioteca</Text></Pressable>
+        {user ? (
+          <>
+            <Text style={styles.helloTitle}>Olá, {user.name.split(' ')[0]}</Text>
+            <Text style={styles.body}>91 livros grátis pra ler aqui dentro, comunidade pra indicar e compartilhar, e leitura em dupla com quem você ama.</Text>
+            <Pressable style={styles.orangeButton}><Text style={styles.orangeButtonText}>Ver os livros grátis</Text></Pressable>
+            <Pressable style={styles.outlineButton}><Text style={styles.outlineButtonText}>Minha biblioteca</Text></Pressable>
+          </>
+        ) : (
+          <>
+            <Text style={styles.helloTitle}>Bem-vindo à AURA</Text>
+            <Text style={styles.body}>Crie sua conta grátis pra ler 91 livros, entrar na comunidade, compartilhar seus livros e ler em dupla.</Text>
+            <Pressable style={styles.orangeButton} onPress={onGoAccount}><Text style={styles.orangeButtonText}>Criar minha conta</Text></Pressable>
+            <Pressable style={styles.outlineButton} onPress={onGoAccount}><Text style={styles.outlineButtonText}>Já tenho conta</Text></Pressable>
+          </>
+        )}
       </View>
       <Text style={styles.serifHeading}>Da sua biblioteca</Text>
       <View style={styles.roomCard}>
@@ -28,16 +42,16 @@ export function HomeScreen({ onOpenBook }: { onOpenBook: (book: Book) => void })
         <Pressable style={styles.blueButton}><Text style={styles.blueButtonText}>Criar sala de leitura</Text></Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
-        <View style={[styles.chip, styles.chipGreen]}><Text style={styles.chipText}>Grátis · 16</Text></View>
+        <View style={[styles.chip, styles.chipGreen]}><Text style={styles.chipText}>Grátis · 91</Text></View>
         <View style={[styles.chip, styles.chipOrange]}><Text style={styles.chipText}>Lançamentos</Text></View>
         <View style={styles.chip}><Text style={styles.chipText}>Romance</Text></View>
         <View style={styles.chip}><Text style={styles.chipText}>Suspense</Text></View>
       </ScrollView>
-      <Text style={styles.storeLink}>Ver a loja toda · 91 livros e crescendo todo dia  ›</Text>
+      <Text style={styles.storeLink}>Ver todos os 91 livros grátis  ›</Text>
       <Text style={styles.serifHeading}>Romance para ler a dois</Text>
       <FlatList horizontal data={books.filter((b) => b.shelf === 'Romance')} keyExtractor={(item) => item.id}
         renderItem={({ item }) => <BookCard book={item} onPress={() => onOpenBook(item)} />} showsHorizontalScrollIndicator={false} />
-      {['Mais lidos','Suspense','Clássicos grátis','Fantasia'].map((shelf) => (
+      {['Suspense','Aventura','Poesia','Filosofia','Infantil'].map((shelf) => (
         <View key={shelf}>
           <Text style={styles.serifHeading}>{shelf}</Text>
           <FlatList horizontal data={books.filter((b) => b.shelf === shelf)} keyExtractor={(item) => item.id}
@@ -79,18 +93,49 @@ export function BookScreen({ book, onBack }: { book: Book; onBack: () => void })
 }
 
 export function CommunityScreen() {
+  const [user, setUser] = useState<User | null>(null);
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [rights, setRights] = useState(false);
+  const [message, setMessage] = useState('');
+  useEffect(() => { currentUser().then(setUser); listPosts().then(setPosts); }, []);
+  async function publish() {
+    if (!user) { setMessage('Crie sua conta ou faça login pra compartilhar com a comunidade.'); return; }
+    if (!title.trim() || !text.trim()) { setMessage('Preenche o título e a descrição do livro.'); return; }
+    if (!rights) { setMessage('Confirma que o livro é seu ou de domínio público pra compartilhar o PDF.'); return; }
+    const post: CommunityPost = { id: String(Date.now()), authorName: user.name, title: title.trim(), text: text.trim() };
+    await addPost(post);
+    setPosts([post, ...posts]);
+    setTitle(''); setText(''); setRights(false);
+    setMessage('Compartilhado com a comunidade. Obrigado por fazer a AURA crescer!');
+  }
   return (
     <ScrollView style={styles.page}>
       <Text style={styles.title}>Comunidade</Text>
-      <Text style={styles.body}>Indique livros, siga leitores e autores, comente e descubra o que o Brasil está lendo.</Text>
+      <Text style={styles.body}>Indique livros, compartilhe o seu livro em PDF pra comunidade ler, siga leitores e autores e descubra o que o Brasil está lendo.</Text>
+      <Text style={styles.heading}>Compartilhar um livro</Text>
+      <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Título do livro" placeholderTextColor="#777" />
+      <TextInput style={styles.input} value={text} onChangeText={setText} placeholder="Do que o livro fala? Quantas páginas?" placeholderTextColor="#777" multiline />
+      <Pressable onPress={() => setRights(!rights)}>
+        <Text style={styles.body}>{rights ? '☑' : '☐'} O livro é meu ou de domínio público e posso compartilhar o PDF</Text>
+      </Pressable>
+      {!!message && <Text style={styles.link}>{message}</Text>}
+      <Pressable style={styles.buy} onPress={publish}><Text style={styles.buyText}>Compartilhar com a comunidade</Text></Pressable>
+      {posts.map((post) => (
+        <View key={post.id} style={styles.post}>
+          <Text style={styles.postTitle}>{post.authorName} compartilhou: {post.title}</Text>
+          <Text style={styles.body}>{post.text}</Text>
+          <Text style={styles.link}>Ler · Curtir · Comentar · Seguir</Text>
+        </View>
+      ))}
       {[
         ['Marina indicou Dom Casmurro', '“Traiu ou não traiu? Lendo em dupla a discussão fica melhor ainda.”'],
-        ['Rafael indicou A paciente silenciosa', '“O final me pegou de um jeito que precisei comentar na hora.”'],
-        ['Lana Tyler, autora na AURA', '“Publiquei direto aqui e vendo sem editora no meio.”'],
-      ].map(([title, text]) => (
-        <View key={title} style={styles.post}>
-          <Text style={styles.postTitle}>{title}</Text>
-          <Text style={styles.body}>{text}</Text>
+        ['Rafael indicou O Cão dos Baskerville', '“O final me pegou de um jeito que precisei comentar na hora.”'],
+      ].map(([t, text2]) => (
+        <View key={t} style={styles.post}>
+          <Text style={styles.postTitle}>{t}</Text>
+          <Text style={styles.body}>{text2}</Text>
           <Text style={styles.link}>Curtir · Comentar · Seguir</Text>
         </View>
       ))}
@@ -99,23 +144,61 @@ export function CommunityScreen() {
 }
 
 export function AccountScreen() {
+  const [user, setUser] = useState<User | null>(null);
+  const [mode, setMode] = useState<'register' | 'login'>('register');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
+  const [role, setRole] = useState<'reader' | 'author'>('reader');
+  const [message, setMessage] = useState('');
+  useEffect(() => { currentUser().then(setUser); }, []);
+  async function submit() {
+    try {
+      const logged = mode === 'register' ? await register(name, email, password, role) : await login(email, password);
+      setUser(logged);
+      setMessage('');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Não deu certo. Tenta de novo.');
+    }
+  }
+  if (user) {
+    return (
+      <ScrollView style={styles.page}>
+        <Text style={styles.title}>Olá, {user.name}</Text>
+        <Text style={styles.body}>{user.email} · {user.role === 'author' ? 'Autor na AURA' : 'Leitor na AURA'}</Text>
+        <Text style={styles.heading}>Segurança da conta</Text>
+        <Text style={styles.body}>Verificação em dois fatores, aparelhos conectados e histórico de atividades.</Text>
+        <TextInput style={styles.input} value={code} onChangeText={setCode} placeholder="Código do autenticador (2FA)" placeholderTextColor="#777" keyboardType="number-pad" />
+        <Pressable style={styles.buy}><Text style={styles.buyText}>Ativar verificação em dois fatores</Text></Pressable>
+        <Text style={styles.heading}>Publicar meu livro</Text>
+        <Text style={styles.body}>Compartilhe seu livro com a comunidade na aba Comunidade, com capa, descrição, páginas e PDF.</Text>
+        <Pressable style={styles.secondary} onPress={async () => { await logout(); setUser(null); }}>
+          <Text style={styles.secondaryText}>Sair da conta</Text>
+        </Pressable>
+      </ScrollView>
+    );
+  }
   return (
     <ScrollView style={styles.page}>
-      <Text style={styles.title}>Minha conta AURA</Text>
-      <Text style={styles.body}>Conta própria de leitor ou autor, com verificação em dois fatores.</Text>
-      <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="E-mail" placeholderTextColor="#777" autoCapitalize="none" />
+      <Text style={styles.title}>{mode === 'register' ? 'Criar conta na AURA' : 'Entrar na AURA'}</Text>
+      <Text style={styles.body}>Conta própria de leitor ou autor. Depois do cadastro, seu nome aparece no app e sua biblioteca fica salva.</Text>
+      {mode === 'register' && (
+        <>
+          <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Seu nome" placeholderTextColor="#777" />
+          <View style={{ flexDirection: 'row', marginBottom: 12 }}>
+            <Pressable style={[styles.chip, role === 'reader' && styles.chipOrange]} onPress={() => setRole('reader')}><Text style={styles.chipText}>Leitor</Text></Pressable>
+            <Pressable style={[styles.chip, role === 'author' && styles.chipOrange]} onPress={() => setRole('author')}><Text style={styles.chipText}>Autor</Text></Pressable>
+          </View>
+        </>
+      )}
+      <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="E-mail" placeholderTextColor="#777" autoCapitalize="none" keyboardType="email-address" />
       <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Senha" placeholderTextColor="#777" secureTextEntry />
-      <TextInput style={styles.input} value={code} onChangeText={setCode} placeholder="Código do autenticador (2FA)" placeholderTextColor="#777" keyboardType="number-pad" />
-      <Pressable style={styles.buy}><Text style={styles.buyText}>Entrar</Text></Pressable>
-      <Pressable style={styles.secondary}><Text style={styles.secondaryText}>Criar conta de leitor ou autor</Text></Pressable>
-      <Text style={styles.heading}>Publicar meu livro</Text>
-      <Text style={styles.body}>Autor publica e vende direto na AURA, com capa, preço, PDF e declaração de direitos.</Text>
-      <Pressable style={styles.buy}><Text style={styles.buyText}>Publicar livro</Text></Pressable>
-      <Text style={styles.heading}>Segurança da conta</Text>
-      <Text style={styles.body}>Verificação em dois fatores, aparelhos conectados e histórico de atividades.</Text>
+      {!!message && <Text style={styles.link}>{message}</Text>}
+      <Pressable style={styles.buy} onPress={submit}><Text style={styles.buyText}>{mode === 'register' ? 'Criar minha conta' : 'Entrar'}</Text></Pressable>
+      <Pressable style={styles.secondary} onPress={() => setMode(mode === 'register' ? 'login' : 'register')}>
+        <Text style={styles.secondaryText}>{mode === 'register' ? 'Já tenho conta' : 'Criar conta nova'}</Text>
+      </Pressable>
     </ScrollView>
   );
 }

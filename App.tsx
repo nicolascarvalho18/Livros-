@@ -31,7 +31,7 @@ export default function App() {
       ) : tab === 'account' ? (
         <AccountScreen />
       ) : (
-        <HomeScreen onOpenBook={setBook} />
+        <HomeScreen onOpenBook={setBook} onGoAccount={() => setTab('account')} />
       )}
       <AuraChat />
       <View style={styles.tabBar}>
@@ -56,6 +56,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0B0B10' },
   tabBar: { flexDirection: 'row', backgroundColor: '#111118', borderTopColor: '#23232F', borderTopWidth: 1, paddingVertical: 14 },
   tab: { flex: 1, alignItems: 'center' },
-  tabText: { color: '#9AA0B4', fontWeight: '700', fontSize: 12 },
+  tabText: { color: '#9AA0B4', fontWeight: '700', fontSize: 11, textAlign: 'center' },
   tabActive: { color: '#F5C518' },
 });
