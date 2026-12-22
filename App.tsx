@@ -1,29 +1,71 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import type { Book } from './src/data/books';
+import { useFonts } from 'expo-font';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
+import { BookOpen, Home, Library, Menu, ShoppingBag, Users } from 'lucide-react-native';
+import { books, type Book } from './src/data/books';
 import { AuraChat } from './src/components/AuraChat';
-import { AccountScreen, BookScreen, CommunityScreen, HomeScreen, StoreScreen } from './src/screens/Screens';
+import {
+  AccountScreen,
+  BookScreen,
+  CommunityScreen,
+  HomeScreen,
+  LibraryScreen,
+  ReaderScreen,
+  StoreScreen,
+} from './src/screens/Screens';
+import { colors, fonts } from './src/theme';
 
 type Tab = 'home' | 'library' | 'store' | 'community' | 'account';
 
-const tabs: { id: Tab; label: string }[] = [
-  { id: 'home', label: '⌂ Início' },
-  { id: 'library', label: '▦ Biblioteca' },
-  { id: 'store', label: '🛍 Loja' },
-  { id: 'community', label: '👥 Comunidade' },
-  { id: 'account', label: '☰ Mais' },
+const tabs: { id: Tab; label: string; icon: typeof Home }[] = [
+  { id: 'home', label: 'Início', icon: Home },
+  { id: 'library', label: 'Biblioteca', icon: Library },
+  { id: 'store', label: 'Loja', icon: ShoppingBag },
+  { id: 'community', label: 'Comunidade', icon: Users },
+  { id: 'account', label: 'Mais', icon: Menu },
 ];
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    PlayfairDisplay_600SemiBold,
+    PlayfairDisplay_700Bold,
+  });
   const [tab, setTab] = useState<Tab>('home');
   const [book, setBook] = useState<Book | null>(null);
+  const [reading, setReading] = useState<Book | null>(null);
+
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.loading}>
+        <StatusBar style="light" />
+        <BookOpen size={30} color={colors.accent} />
+        <Text style={styles.loadingText}>AURA Livros</Text>
+      </View>
+    );
+  }
+
+  function go(next: Tab) {
+    setBook(null);
+    setReading(null);
+    setTab(next);
+  }
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      {book ? (
-        <BookScreen book={book} onBack={() => setBook(null)} />
+      {reading ? (
+        <ReaderScreen book={reading} onBack={() => setReading(null)} />
+      ) : book ? (
+        <BookScreen book={book} onBack={() => setBook(null)} onRead={setReading} />
+      ) : tab === 'library' ? (
+        <LibraryScreen onOpenBook={setBook} onGoStore={() => go('store')} />
       ) : tab === 'store' ? (
         <StoreScreen onOpenBook={setBook} />
       ) : tab === 'community' ? (
@@ -31,31 +73,49 @@ export default function App() {
       ) : tab === 'account' ? (
         <AccountScreen />
       ) : (
-        <HomeScreen onOpenBook={setBook} onGoAccount={() => setTab('account')} />
+        <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
       )}
-      <AuraChat />
+      {!reading && (
+        <AuraChat
+          onOpenBook={(id) => {
+            const found = books.find((item) => item.id === id);
+            if (found) setBook(found);
+          }}
+        />
+      )}
       <View style={styles.tabBar}>
-        {tabs.map((item) => (
-          <Pressable
-            key={item.id}
-            style={styles.tab}
-            onPress={() => {
-              setBook(null);
-              setTab(item.id);
-            }}
-          >
-            <Text style={[styles.tabText, tab === item.id && styles.tabActive]}>{item.label}</Text>
-          </Pressable>
-        ))}
+        {tabs.map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id && !book && !reading;
+          return (
+            <Pressable key={item.id} style={styles.tab} onPress={() => go(item.id)} accessibilityLabel={item.label}>
+              <Icon size={22} color={active ? colors.accent : colors.muted} />
+              <Text style={[styles.tabText, active && styles.tabActive]}>{item.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0B0B10' },
-  tabBar: { flexDirection: 'row', backgroundColor: '#111118', borderTopColor: '#23232F', borderTopWidth: 1, paddingVertical: 14 },
-  tab: { flex: 1, alignItems: 'center' },
-  tabText: { color: '#9AA0B4', fontWeight: '700', fontSize: 11, textAlign: 'center' },
-  tabActive: { color: '#F5C518' },
+  root: { flex: 1, backgroundColor: colors.bg },
+  loading: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 14 },
+  loadingText: { color: colors.text, fontFamily: fonts.brand, fontSize: 26 },
+  tabBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderTopColor: colors.border,
+    borderTopWidth: 1,
+    paddingTop: 9,
+    paddingBottom: 12,
+  },
+  tab: { flex: 1, alignItems: 'center', gap: 4 },
+  tabText: { color: colors.muted, fontFamily: fonts.uiMedium, fontSize: 11 },
+  tabActive: { color: colors.accent },
 });
