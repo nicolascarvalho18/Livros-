@@ -7,57 +7,65 @@ import { BookCard } from '../components/BookCard';
 export function HomeScreen({ onOpenBook, onGoAccount }: { onOpenBook: (book: Book) => void; onGoAccount: () => void }) {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => { currentUser().then(setUser); }, []);
+  const shelf = (name: string) => books.filter((b) => b.shelf === name);
+  const Row = ({ title, subtitle, data }: { title: string; subtitle?: string; data: Book[] }) => (
+    <View>
+      <Text style={styles.rowTitle}>{title}</Text>
+      {!!subtitle && <Text style={styles.rowSub}>{subtitle}</Text>}
+      <View style={styles.divider} />
+      <FlatList horizontal data={data} keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <BookCard book={item} onPress={() => onOpenBook(item)} />}
+        showsHorizontalScrollIndicator={false} />
+      <Text style={styles.seeAll}>Ver tudo <Text style={styles.seeAllArrow}>›</Text></Text>
+    </View>
+  );
   return (
     <ScrollView style={styles.page}>
-      <View style={styles.heroRow}>
-        <View style={styles.avatar}><Text style={styles.avatarEmoji}>👩🏽‍🏫</Text></View>
-        <View style={styles.heroText}>
-          <Text style={styles.logo}><Text style={styles.logoOrange}>A</Text>URA<Text style={styles.logoOrange}>.</Text></Text>
-          <Text style={styles.heroTitle}>O leitor brasileiro pra ler em dupla</Text>
-          <Text style={styles.heroSub}>sua leitura, sua aura — página a página com quem você ama</Text>
+      <View style={styles.topRow}>
+        <Text style={styles.topTitle}>Início</Text>
+        <Text style={styles.bell}>🔔<Text style={styles.badge}> 1</Text></Text>
+      </View>
+      <View style={styles.search}><Text style={styles.searchText}>⌕  Pesquisar na AURA</Text></View>
+      {!user && (
+        <View style={styles.helloCard}>
+          <Text style={styles.helloTitle}>Bem-vindo à AURA</Text>
+          <Text style={styles.body}>Crie sua conta grátis pra ler 91 livros, entrar na comunidade e ler em dupla.</Text>
+          <Pressable style={styles.orangeButton} onPress={onGoAccount}><Text style={styles.orangeButtonText}>Criar minha conta</Text></Pressable>
         </View>
+      )}
+      <Text style={styles.serifHeading}>📖 Da sua biblioteca</Text>
+      <FlatList horizontal data={books.slice(0, 2)} keyExtractor={(item) => item.id}
+        renderItem={({ item, index }) => (
+          <View>
+            <BookCard book={item} onPress={() => onOpenBook(item)} />
+            <View style={styles.progressTrack}><View style={[styles.progressFill, { width: index === 0 ? '20%' : '1%' }]} /></View>
+            <Text style={styles.progressText}>{index === 0 ? '20%' : '1%'}</Text>
+          </View>
+        )} showsHorizontalScrollIndicator={false} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
+        {['AURA+ grátis', 'Romance', 'Suspense', 'Aventura', 'Poesia', 'Filosofia', 'Infantil'].map((chip, i) => (
+          <View key={chip} style={[styles.categoryChip, i === 0 && styles.chipOrange]}>
+            <Text style={styles.categoryChipText}>{chip}</Text>
+          </View>
+        ))}
+      </ScrollView>
+      <View style={styles.banner}>
+        <Text style={styles.bannerLogo}>aura+</Text>
+        <Text style={styles.bannerTitle}>91 livros grátis para ler quando quiser</Text>
+        <Text style={styles.body}>Clássicos, romance, suspense, poesia e muito mais. Tudo dentro da AURA, sem pagar nada.</Text>
+        <Pressable style={styles.bannerButton}><Text style={styles.bannerButtonText}>Ler grátis agora</Text></Pressable>
       </View>
-      <View style={styles.search}><Text style={styles.searchText}>⌕  Pesquisar livros na AURA</Text></View>
-      <View style={styles.helloCard}>
-        {user ? (
-          <>
-            <Text style={styles.helloTitle}>Olá, {user.name.split(' ')[0]}</Text>
-            <Text style={styles.body}>91 livros grátis pra ler aqui dentro, comunidade pra indicar e compartilhar, e leitura em dupla com quem você ama.</Text>
-            <Pressable style={styles.orangeButton}><Text style={styles.orangeButtonText}>Ver os livros grátis</Text></Pressable>
-            <Pressable style={styles.outlineButton}><Text style={styles.outlineButtonText}>Minha biblioteca</Text></Pressable>
-          </>
-        ) : (
-          <>
-            <Text style={styles.helloTitle}>Bem-vindo à AURA</Text>
-            <Text style={styles.body}>Crie sua conta grátis pra ler 91 livros, entrar na comunidade, compartilhar seus livros e ler em dupla.</Text>
-            <Pressable style={styles.orangeButton} onPress={onGoAccount}><Text style={styles.orangeButtonText}>Criar minha conta</Text></Pressable>
-            <Pressable style={styles.outlineButton} onPress={onGoAccount}><Text style={styles.outlineButtonText}>Já tenho conta</Text></Pressable>
-          </>
-        )}
-      </View>
-      <Text style={styles.serifHeading}>Da sua biblioteca</Text>
+      <Row title="Recomendado para você" subtitle="Baseado nas suas leituras recentes" data={shelf('Romance')} />
+      <Row title="Outros similares aos seus livros recentes" subtitle="Baseado na sua atividade na AURA" data={shelf('Suspense')} />
+      <Row title="Mais de Machado de Assis" subtitle="Clássicos brasileiros grátis" data={books.filter((b) => b.author === 'Machado de Assis')} />
+      <Row title="Aventura para ler a dois" data={shelf('Aventura')} />
+      <Row title="Poesia e filosofia" data={[...shelf('Poesia'), ...shelf('Filosofia')]} />
+      <Text style={styles.serifHeading}>Ler em dupla</Text>
       <View style={styles.roomCard}>
         <Text style={styles.roomTitle}>Sua primeira leitura em dupla</Text>
-        <Text style={styles.body}>Você cria a sala, envia o PDF do livro e passa o código pra sua dupla. A página só vira quando todo mundo apertar “terminei” — igual lobby de jogo.</Text>
+        <Text style={styles.body}>Você cria a sala, envia o PDF e passa o código pra sua dupla. A página só vira quando todo mundo apertar “terminei”.</Text>
         <Pressable style={styles.blueButton}><Text style={styles.blueButtonText}>Criar sala de leitura</Text></Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
-        <View style={[styles.chip, styles.chipGreen]}><Text style={styles.chipText}>Grátis · 91</Text></View>
-        <View style={[styles.chip, styles.chipOrange]}><Text style={styles.chipText}>Lançamentos</Text></View>
-        <View style={styles.chip}><Text style={styles.chipText}>Romance</Text></View>
-        <View style={styles.chip}><Text style={styles.chipText}>Suspense</Text></View>
-      </ScrollView>
-      <Text style={styles.storeLink}>Ver todos os 91 livros grátis  ›</Text>
-      <Text style={styles.serifHeading}>Romance para ler a dois</Text>
-      <FlatList horizontal data={books.filter((b) => b.shelf === 'Romance')} keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <BookCard book={item} onPress={() => onOpenBook(item)} />} showsHorizontalScrollIndicator={false} />
-      {['Suspense','Aventura','Poesia','Filosofia','Infantil'].map((shelf) => (
-        <View key={shelf}>
-          <Text style={styles.serifHeading}>{shelf}</Text>
-          <FlatList horizontal data={books.filter((b) => b.shelf === shelf)} keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <BookCard book={item} onPress={() => onOpenBook(item)} />} showsHorizontalScrollIndicator={false} />
-        </View>
-      ))}
     </ScrollView>
   );
 }
@@ -246,6 +254,26 @@ const styles = StyleSheet.create({
   chipOrange: { backgroundColor: '#FF8A00' },
   chipText: { color: '#FFFFFF', fontWeight: '900', fontSize: 18 },
   storeLink: { color: '#38BDF8', fontWeight: '700', fontSize: 16, marginTop: 22 },
+
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 },
+  topTitle: { color: '#FFFFFF', fontSize: 30, fontWeight: '900', fontFamily: 'serif' },
+  bell: { fontSize: 22 },
+  badge: { color: '#38BDF8', fontWeight: '900', fontSize: 14 },
+  progressTrack: { height: 4, backgroundColor: '#2A2A3A', borderRadius: 2, marginTop: 8, width: 150 },
+  progressFill: { height: 4, backgroundColor: '#FF8A00', borderRadius: 2 },
+  progressText: { color: '#9AA0B4', alignSelf: 'flex-end', marginTop: 4, width: 150, textAlign: 'right' },
+  categoryChip: { backgroundColor: '#171722', borderRadius: 14, paddingVertical: 20, paddingHorizontal: 24, marginRight: 12, borderWidth: 1, borderColor: '#2A2A3A' },
+  categoryChipText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  banner: { backgroundColor: '#0F1B2D', borderRadius: 20, padding: 22, marginTop: 24 },
+  bannerLogo: { color: '#FF8A00', fontSize: 38, fontWeight: '900' },
+  bannerTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: '900', marginVertical: 8 },
+  bannerButton: { backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 14, paddingHorizontal: 22, alignSelf: 'flex-start', marginTop: 16 },
+  bannerButtonText: { color: '#111111', fontWeight: '800', fontSize: 16 },
+  rowTitle: { color: '#FFFFFF', fontSize: 21, fontWeight: '800', marginTop: 30 },
+  rowSub: { color: '#9AA0B4', fontStyle: 'italic', marginTop: 4 },
+  divider: { height: 1, backgroundColor: '#2A2A3A', marginVertical: 14 },
+  seeAll: { color: '#38BDF8', fontWeight: '700', fontSize: 16, marginTop: 14 },
+  seeAllArrow: { color: '#38BDF8' },
   post: { backgroundColor: '#171722', borderRadius: 16, padding: 16, marginTop: 18 },
   postTitle: { color: '#FFFFFF', fontWeight: '800', marginBottom: 8 },
 });
