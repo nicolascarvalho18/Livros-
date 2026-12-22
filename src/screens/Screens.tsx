@@ -16,6 +16,14 @@ export function HomeScreen({ onOpenBook }: { onOpenBook: (book: Book) => void })
         renderItem={({ item }) => <BookCard book={item} onPress={() => onOpenBook(item)} />}
         showsHorizontalScrollIndicator={false}
       />
+      {['Romance','Suspense','Clássicos grátis','Fantasia'].map((shelf) => (
+        <View key={shelf}>
+          <Text style={styles.heading}>{shelf}</Text>
+          <FlatList horizontal data={books.filter((b) => b.shelf === shelf)} keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <BookCard book={item} onPress={() => onOpenBook(item)} />}
+            showsHorizontalScrollIndicator={false} />
+        </View>
+      ))}
       <Text style={styles.heading}>Ler em dupla</Text>
       <Text style={styles.body}>Crie uma sala, envie seu PDF e a página só vira quando todo mundo apertar “terminei”.</Text>
     </ScrollView>
@@ -57,10 +65,17 @@ export function CommunityScreen() {
     <ScrollView style={styles.page}>
       <Text style={styles.title}>Comunidade</Text>
       <Text style={styles.body}>Indique livros, siga leitores e autores, comente e descubra o que o Brasil está lendo.</Text>
-      <View style={styles.post}>
-        <Text style={styles.postTitle}>Indicação da comunidade</Text>
-        <Text style={styles.body}>“Li em dupla e a página virando junto mudou tudo.”</Text>
-      </View>
+      {[
+        ['Marina indicou Dom Casmurro', '“Traiu ou não traiu? Lendo em dupla a discussão fica melhor ainda.”'],
+        ['Rafael indicou A paciente silenciosa', '“O final me pegou de um jeito que precisei comentar na hora.”'],
+        ['Lana Tyler, autora na AURA', '“Publiquei direto aqui e vendo sem editora no meio.”'],
+      ].map(([title, text]) => (
+        <View key={title} style={styles.post}>
+          <Text style={styles.postTitle}>{title}</Text>
+          <Text style={styles.body}>{text}</Text>
+          <Text style={styles.link}>Curtir · Comentar · Seguir</Text>
+        </View>
+      ))}
     </ScrollView>
   );
 }
@@ -78,6 +93,11 @@ export function AccountScreen() {
       <TextInput style={styles.input} value={code} onChangeText={setCode} placeholder="Código do autenticador (2FA)" placeholderTextColor="#777" keyboardType="number-pad" />
       <Pressable style={styles.buy}><Text style={styles.buyText}>Entrar</Text></Pressable>
       <Pressable style={styles.secondary}><Text style={styles.secondaryText}>Criar conta de leitor ou autor</Text></Pressable>
+      <Text style={styles.heading}>Publicar meu livro</Text>
+      <Text style={styles.body}>Autor publica e vende direto na AURA, com capa, preço, PDF e declaração de direitos.</Text>
+      <Pressable style={styles.buy}><Text style={styles.buyText}>Publicar livro</Text></Pressable>
+      <Text style={styles.heading}>Segurança da conta</Text>
+      <Text style={styles.body}>Verificação em dois fatores, aparelhos conectados e histórico de atividades.</Text>
     </ScrollView>
   );
 }
@@ -101,3 +121,5 @@ const styles = StyleSheet.create({
   post: { backgroundColor: '#171722', borderRadius: 16, padding: 16, marginTop: 18 },
   postTitle: { color: '#FFFFFF', fontWeight: '800', marginBottom: 8 },
 });
+
+export const shelves = ['Mais lidos', 'Romance', 'Suspense', 'Clássicos grátis', 'Fantasia', 'Autoajuda'];
