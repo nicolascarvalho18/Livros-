@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { addPost, currentUser, listPosts, login, logout, register, type CommunityPost, type User } from '../services/auth';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { books, type Book } from '../data/books';
 import { BookCard } from '../components/BookCard';
 
@@ -22,10 +22,15 @@ export function HomeScreen({ onOpenBook, onGoAccount }: { onOpenBook: (book: Boo
   return (
     <ScrollView style={styles.page}>
       <View style={styles.topRow}>
-        <Text style={styles.topTitle}>Início</Text>
-        <Text style={styles.bell}>🔔<Text style={styles.badge}> 1</Text></Text>
+        <Text style={styles.brand}>AURA <Text style={styles.brandSub}>Livros</Text></Text>
+        <Text style={styles.navActive}>Início</Text>
+        <Text style={styles.navItem}>Biblioteca</Text>
+        <Text style={styles.navItem}>Loja</Text>
+        <Text style={styles.navItem}>AURA+</Text>
+        <Text style={styles.bell}>🔔</Text>
+        <View style={styles.profileAvatar}><Text style={styles.profileInitial}>{user ? user.name.charAt(0).toUpperCase() : 'A'}</Text></View>
       </View>
-      <View style={styles.search}><Text style={styles.searchText}>⌕  Pesquisar na AURA</Text></View>
+      <View style={styles.search}><Text style={styles.searchText}>⌕  Pesquisar livros, autores ou gêneros</Text></View>
       {!user && (
         <View style={styles.helloCard}>
           <Text style={styles.helloTitle}>Bem-vindo à AURA</Text>
@@ -49,13 +54,26 @@ export function HomeScreen({ onOpenBook, onGoAccount }: { onOpenBook: (book: Boo
           </View>
         ))}
       </ScrollView>
-      <View style={styles.banner}>
-        <Text style={styles.bannerLogo}>aura+</Text>
-        <Text style={styles.bannerTitle}>91 livros grátis para ler quando quiser</Text>
-        <Text style={styles.body}>Clássicos, romance, suspense, poesia e muito mais. Tudo dentro da AURA, sem pagar nada.</Text>
-        <Pressable style={styles.bannerButton}><Text style={styles.bannerButtonText}>Ler grátis agora</Text></Pressable>
-      </View>
-      <Row title="Recomendado para você" subtitle="Baseado nas suas leituras recentes" data={shelf('Romance')} />
+      <ImageBackground source={{ uri: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1200' }} style={styles.banner} imageStyle={styles.bannerImage}>
+        <View style={styles.bannerShade}>
+          <Text style={styles.bannerLogo}>AURA<Text style={styles.logoOrange}>+</Text></Text>
+          <Text style={styles.bannerTitle}>91 livros grátis{'\n'}para ler quando quiser</Text>
+          <Text style={styles.body}>Romances, clássicos, poesia, filosofia{'\n'}e muito mais. Tudo em um só lugar.</Text>
+          <Pressable style={styles.orangeButton}><Text style={styles.orangeButtonText}>Ler grátis agora</Text></Pressable>
+          <Text style={styles.dots}>● <Text style={styles.dotsOff}>● ● ●</Text></Text>
+        </View>
+      </ImageBackground>
+      <View style={styles.addCard}><Text style={styles.addIcon}>📖</Text><Text style={styles.addText}>Adicionar{'\n'}livros</Text></View>
+      <Row title="Recomendado para você" subtitle="Com base nas suas leituras recentes" data={shelf('Romance')} />
+      <Text style={styles.rowTitle}>Explore por gênero</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
+        {[['♡','Romance'],['🎩','Clássicos'],['🪶','Poesia'],['🧠','Filosofia'],['⛰','Aventura'],['▦','Ver todos']].map(([icon, label], i) => (
+          <View key={label} style={[styles.genreCard, i === 0 && styles.genreActive]}>
+            <Text style={styles.genreIcon}>{icon}</Text>
+            <Text style={styles.genreLabel}>{label}</Text>
+          </View>
+        ))}
+      </ScrollView>
       <Row title="Outros similares aos seus livros recentes" subtitle="Baseado na sua atividade na AURA" data={shelf('Suspense')} />
       <Row title="Mais de Machado de Assis" subtitle="Clássicos brasileiros grátis" data={books.filter((b) => b.author === 'Machado de Assis')} />
       <Row title="Aventura para ler a dois" data={shelf('Aventura')} />
@@ -274,6 +292,24 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: '#2A2A3A', marginVertical: 14 },
   seeAll: { color: '#38BDF8', fontWeight: '700', fontSize: 16, marginTop: 14 },
   seeAllArrow: { color: '#38BDF8' },
+
+  brand: { color: '#FFFFFF', fontSize: 26, fontWeight: '900', fontFamily: 'serif' },
+  brandSub: { fontSize: 16, fontWeight: '400', fontFamily: 'sans-serif' },
+  navActive: { color: '#FF8A00', fontWeight: '900', borderBottomWidth: 3, borderBottomColor: '#FF8A00', paddingBottom: 4 },
+  navItem: { color: '#E5E7EB', fontWeight: '600' },
+  profileAvatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#1F2937', borderWidth: 2, borderColor: '#F5C518', alignItems: 'center', justifyContent: 'center' },
+  profileInitial: { color: '#FFFFFF', fontWeight: '900' },
+  bannerImage: { borderRadius: 20 },
+  bannerShade: { backgroundColor: 'rgba(5,5,10,0.55)', borderRadius: 20, padding: 4 },
+  dots: { color: '#FF8A00', marginTop: 14, fontSize: 10 },
+  dotsOff: { color: '#6B7280' },
+  addCard: { width: 150, height: 210, borderRadius: 14, borderWidth: 1, borderColor: '#2A2A3A', backgroundColor: '#101018', alignItems: 'center', justifyContent: 'center', marginTop: 16 },
+  addIcon: { fontSize: 34 },
+  addText: { color: '#E5E7EB', textAlign: 'center', marginTop: 10, lineHeight: 20 },
+  genreCard: { width: 118, borderRadius: 16, backgroundColor: '#171722', borderWidth: 1, borderColor: '#2A2A3A', paddingVertical: 18, alignItems: 'center', marginRight: 12 },
+  genreActive: { backgroundColor: '#3B1226', borderColor: '#7F1D4D' },
+  genreIcon: { fontSize: 24, color: '#FFFFFF' },
+  genreLabel: { color: '#E5E7EB', marginTop: 8, fontWeight: '600' },
   post: { backgroundColor: '#171722', borderRadius: 16, padding: 16, marginTop: 18 },
   postTitle: { color: '#FFFFFF', fontWeight: '800', marginBottom: 8 },
 });
