@@ -8,6 +8,27 @@ const SESSION_KEY = 'aura:session';
 const POSTS_KEY = 'aura:community-posts';
 
 export type User = { name: string; email: string; role: 'reader' | 'author'; passwordHash: string };
+
+// Administrador da AURA: o papel nasce do e-mail do dono, nunca de uma
+// escolha na interface e nunca de uma senha guardada no código. O dono cria
+// a conta dele na tela de cadastro com este e-mail e a senha que ele
+// escolheu; ao entrar, o sistema o reconhece como administrador. Conta
+// comum jamais vira admin pela UI. Com o backend, esta checagem migra para
+// o servidor, que é quem valida de verdade.
+export const OWNER_EMAIL = 'nicolasbdhshdh@gmail.com';
+
+export function isAdminEmail(email?: string | null): boolean {
+  return !!email && email.trim().toLowerCase() === OWNER_EMAIL;
+}
+
+export function isAdmin(user?: Pick<User, 'email'> | null): boolean {
+  return isAdminEmail(user?.email);
+}
+
+/** Papel efetivo para exibição: admin (dono) acima de autor/leitor. */
+export function effectiveRole(user: Pick<User, 'email' | 'role'>): 'admin' | 'author' | 'reader' {
+  return isAdmin(user) ? 'admin' : user.role;
+}
 export type CommunityPost = { id: string; authorName: string; title: string; text: string; bookTitle?: string };
 
 async function hash(text: string) {
@@ -46,9 +67,9 @@ export async function currentUser(): Promise<User | null> {
 }
 
 /** Contas cadastradas neste aparelho, só com dados públicos (sem senha). */
-export async function listUsers(): Promise<Omit<User, 'passwordHash'>[]> {
+export async function listUsers(): Promise<(Omit<User, 'passwordHash'> & { isAdmin: boolean })[]> {
   const users = await readUsers();
-  return users.map(({ name, email, role }) => ({ name, email, role }));
+  return users.map(({ name, email, role }) => ({ name, email, role, isAdmin: isAdminEmail(email) }));
 }
 
 export async function logout() {

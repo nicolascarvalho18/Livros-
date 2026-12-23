@@ -127,6 +127,10 @@ export async function saveReview(review: BookReview): Promise<BookReview[]> {
   return next;
 }
 
+export async function saveReviews(reviews: BookReview[]) {
+  await AsyncStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+}
+
 export async function loadReadEvents(): Promise<ReadEvent[]> {
   return readJson<ReadEvent[]>(READS_KEY, []);
 }

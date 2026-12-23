@@ -182,6 +182,7 @@ export function CommunityScreen({
   const visiblePosts = useMemo(() => {
     const term = query.trim().toLowerCase();
     let list = posts.filter((post) => {
+      if (post.hidden) return false; // ocultada pela moderação
       if (myProfile && post.authorEmail && myProfile.blocked.includes(post.authorEmail)) return false;
       if (myProfile && post.authorEmail && myProfile.muted.includes(post.authorEmail)) return false;
       if (!term) return true;
@@ -724,7 +725,7 @@ export function CommunityScreen({
   function renderClubPage(club: Club) {
     const book = club.bookId ? books.find((item) => item.id === club.bookId) : undefined;
     const member = !!user && club.members.includes(user.email);
-    const clubPosts = posts.filter((post) => post.clubId === club.id);
+    const clubPosts = posts.filter((post) => post.clubId === club.id && !post.hidden);
     return (
       <View>
         <Pressable style={styles.backRow} onPress={() => setOpenClubId(null)}>
@@ -785,7 +786,7 @@ export function CommunityScreen({
     if (!person) return <Text style={styles.mutedText}>Perfil não encontrado neste aparelho.</Text>;
     const profile = profileOf(profiles, email);
     const mine = user?.email === email;
-    const personPosts = posts.filter((post) => post.authorEmail === email);
+    const personPosts = posts.filter((post) => post.authorEmail === email && !post.hidden);
     const reviews = personPosts.filter((post) => post.type === 'resenha');
     const works = personPosts.filter((post) => post.type === 'obra-propria' || post.type === 'pdf');
     const showLibrary = mine || profile.showLibrary;

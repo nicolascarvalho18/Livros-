@@ -26,7 +26,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { books, type Book } from '../data/books';
 import { BookCard, BookCover, useCoverWidth } from '../components/BookCard';
-import { currentUser, logout, type User } from '../services/auth';
+import { currentUser, isAdmin, logout, type User } from '../services/auth';
 import { colors, fonts } from '../theme';
 import { AuthScreen } from './AuthScreen';
 import { recordReading } from '../services/library';
@@ -408,7 +408,7 @@ export function StoreScreen({ onOpenBook }: { onOpenBook: (book: Book) => void }
   );
 }
 
-export function AccountScreen({ onAuthStateChange, onOpenAuthorCenter }: { onAuthStateChange?: (loggedIn: boolean) => void; onOpenAuthorCenter?: () => void }) {
+export function AccountScreen({ onAuthStateChange, onOpenAuthorCenter, onOpenAdmin }: { onAuthStateChange?: (loggedIn: boolean) => void; onOpenAuthorCenter?: () => void; onOpenAdmin?: () => void }) {
   const [user, setUser] = useState<User | null>(null);
   const [code, setCode] = useState('');
   useEffect(() => {
@@ -422,7 +422,7 @@ export function AccountScreen({ onAuthStateChange, onOpenAuthorCenter }: { onAut
     return (
       <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
         <Text style={styles.pageTitle}>Olá, {user.name}</Text>
-        <Text style={styles.pageSub}>{user.email} · {user.role === 'author' ? 'Autor na AURA' : 'Leitor na AURA'}</Text>
+        <Text style={styles.pageSub}>{user.email} · {isAdmin(user) ? 'Administrador da AURA' : user.role === 'author' ? 'Autor na AURA' : 'Leitor na AURA'}</Text>
         <View style={styles.importCard}>
           <Text style={styles.duoTitle}>Segurança da conta</Text>
           <Text style={styles.body}>Verificação em dois fatores, aparelhos conectados e histórico de atividades.</Text>
@@ -438,6 +438,18 @@ export function AccountScreen({ onAuthStateChange, onOpenAuthorCenter }: { onAut
             <Text style={styles.primaryButtonText}>Ativar verificação em dois fatores</Text>
           </Pressable>
         </View>
+        {isAdmin(user) && (
+          <View style={styles.importCard}>
+            <Text style={styles.duoTitle}>Painel do Administrador</Text>
+            <Text style={styles.body}>
+              Controle total deste aparelho: contas, obras de autores, publicações, clubes e avaliações, com
+              moderação completa.
+            </Text>
+            <Pressable style={styles.primaryButton} onPress={onOpenAdmin}>
+              <Text style={styles.primaryButtonText}>Abrir Painel do Administrador</Text>
+            </Pressable>
+          </View>
+        )}
         <View style={styles.importCard}>
           <Text style={styles.duoTitle}>Central do Autor</Text>
           <Text style={styles.body}>

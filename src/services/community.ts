@@ -63,6 +63,7 @@ export type CommunityPost = {
   comments: PostComment[];
   commentsEnabled: boolean;
   savedBy: string[]; // e-mails de quem salvou
+  hidden?: boolean; // ocultada pela moderação (administrador)
 };
 
 export type CommunityProfile = {
@@ -134,6 +135,7 @@ function migratePost(raw: Partial<CommunityPost> & LegacyPost): CommunityPost {
     comments: raw.comments ?? [],
     commentsEnabled: raw.commentsEnabled ?? true,
     savedBy: raw.savedBy ?? [],
+    hidden: raw.hidden ?? false,
   };
 }
 

@@ -12,6 +12,7 @@ import { currentUser } from './src/services/auth';
 import { AccountScreen, HomeScreen, ReaderScreen } from './src/screens/Screens';
 import { BookDetailScreen, StoreScreen } from './src/screens/StoreScreen';
 import { AuthorCenter } from './src/screens/AuthorCenter';
+import { AdminPanel } from './src/screens/AdminPanel';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { CommunityScreen } from './src/screens/CommunityScreen';
 import { colors, fonts } from './src/theme';
@@ -40,6 +41,7 @@ export default function App() {
   const [reading, setReading] = useState<Book | null>(null);
   const [accountLoggedIn, setAccountLoggedIn] = useState<boolean | null>(null);
   const [authorCenter, setAuthorCenter] = useState(false);
+  const [adminPanel, setAdminPanel] = useState(false);
   const [booting, setBooting] = useState(true);
   const [splashLeaving, setSplashLeaving] = useState(false);
   const bootStartedAt = useRef(Date.now());
@@ -76,6 +78,7 @@ export default function App() {
     setBook(null);
     setReading(null);
     setAuthorCenter(false);
+    setAdminPanel(false);
     setTab(next);
   }
 
@@ -86,6 +89,15 @@ export default function App() {
         <ReaderScreen book={reading} onBack={() => setReading(null)} />
       ) : book ? (
         <BookDetailScreen book={book} onBack={() => setBook(null)} onRead={setReading} onOpenBook={setBook} />
+      ) : adminPanel ? (
+        <AdminPanel
+          onBack={() => setAdminPanel(false)}
+          onOpenAuthorCenter={() => {
+            setAdminPanel(false);
+            setAuthorCenter(true);
+          }}
+          onGoReader={() => go('home')}
+        />
       ) : authorCenter ? (
         <AuthorCenter
           onBackToReader={() => setAuthorCenter(false)}
@@ -100,11 +112,11 @@ export default function App() {
       ) : tab === 'community' ? (
         <CommunityScreen onOpenBook={setBook} onGoAccount={() => go('account')} />
       ) : tab === 'account' ? (
-        <AccountScreen onAuthStateChange={setAccountLoggedIn} onOpenAuthorCenter={() => setAuthorCenter(true)} />
+        <AccountScreen onAuthStateChange={setAccountLoggedIn} onOpenAuthorCenter={() => setAuthorCenter(true)} onOpenAdmin={() => setAdminPanel(true)} />
       ) : (
         <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
       )}
-      {!booting && !reading && !authorCenter && !(tab === 'account' && accountLoggedIn === false) && (
+      {!booting && !reading && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false) && (
         <AuraChat
           onOpenBook={(id) => {
             const found = books.find((item) => item.id === id);
@@ -112,7 +124,7 @@ export default function App() {
           }}
         />
       )}
-      {!booting && !authorCenter && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
+      {!booting && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
       <View style={styles.tabBar}>
         {tabs.map((item) => {
           const Icon = item.icon;
