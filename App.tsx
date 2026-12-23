@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
-import { BookOpen, Home, Library, Menu, ShoppingBag, Users } from 'lucide-react-native';
+import { Home, Library, Menu, ShoppingBag, Users } from 'lucide-react-native';
 import { books, type Book } from './src/data/books';
 import { AuraChat } from './src/components/AuraChat';
+import { SplashScreen } from './src/components/SplashScreen';
+import { currentUser } from './src/services/auth';
 import {
   AccountScreen,
   BookScreen,
@@ -41,16 +43,37 @@ export default function App() {
   const [book, setBook] = useState<Book | null>(null);
   const [reading, setReading] = useState<Book | null>(null);
   const [accountLoggedIn, setAccountLoggedIn] = useState<boolean | null>(null);
+  const [booting, setBooting] = useState(true);
+  const [splashLeaving, setSplashLeaving] = useState(false);
+  const bootStartedAt = useRef(Date.now());
 
-  if (!fontsLoaded) {
-    return (
-      <View style={styles.loading}>
-        <StatusBar style="light" />
-        <BookOpen size={30} color={colors.accent} />
-        <Text style={styles.loadingText}>AURA Livros</Text>
-      </View>
-    );
-  }
+  useEffect(() => {
+    if (!fontsLoaded) return;
+    let cancelled = false;
+    (async () => {
+      let loggedIn = false;
+      try {
+        loggedIn = Boolean(await currentUser());
+      } catch {
+        loggedIn = false;
+      }
+      if (cancelled) return;
+      setAccountLoggedIn(loggedIn);
+      setTab(loggedIn ? 'home' : 'account');
+      const elapsed = Date.now() - bootStartedAt.current;
+      const wait = Math.max(0, 1500 - elapsed);
+      setTimeout(() => {
+        if (cancelled) return;
+        setSplashLeaving(true);
+        setTimeout(() => {
+          if (!cancelled) setBooting(false);
+        }, 400);
+      }, wait);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fontsLoaded]);
 
   function go(next: Tab) {
     setBook(null);
@@ -76,7 +99,7 @@ export default function App() {
       ) : (
         <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
       )}
-      {!reading && !(tab === 'account' && accountLoggedIn === false) && (
+      {!booting && !reading && !(tab === 'account' && accountLoggedIn === false) && (
         <AuraChat
           onOpenBook={(id) => {
             const found = books.find((item) => item.id === id);
@@ -84,7 +107,7 @@ export default function App() {
           }}
         />
       )}
-      {!(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
+      {!booting && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
       <View style={styles.tabBar}>
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -98,6 +121,7 @@ export default function App() {
         })}
       </View>
       )}
+      {booting && <SplashScreen leaving={splashLeaving} />}
     </View>
   );
 }

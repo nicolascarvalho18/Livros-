@@ -19,6 +19,14 @@
     "plugins": [
       "expo-asset",
       "expo-font"
-    ]
+    ],
+    "splash": {
+      "backgroundColor": "#101113",
+      "resizeMode": "cover"
+    },
+    "web": {
+      "backgroundColor": "#101113",
+      "themeColor": "#101113"
+    }
   }
 }
