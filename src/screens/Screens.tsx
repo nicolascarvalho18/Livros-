@@ -32,6 +32,7 @@ import { BookCard, BookCover, useCoverWidth } from '../components/BookCard';
 import { addPost, currentUser, listPosts, logout, type CommunityPost, type User } from '../services/auth';
 import { colors, fonts } from '../theme';
 import { AuthScreen } from './AuthScreen';
+import { recordReading } from '../services/library';
 
 const WISHLIST_KEY = 'aura:wishlist';
 const PROGRESS_KEY = 'aura:progress';
@@ -361,65 +362,6 @@ export function HomeScreen({
   );
 }
 
-export function LibraryScreen({ onOpenBook, onGoStore }: { onOpenBook: (book: Book) => void; onGoStore: () => void }) {
-  const [progress, setProgress] = useState<Record<string, number>>({});
-  const [wishlist, setWishlist] = useState<string[]>([]);
-  const [imported, setImported] = useState<string[]>([]);
-  const [fileName, setFileName] = useState('');
-  useEffect(() => {
-    readJson<Record<string, number>>(PROGRESS_KEY, {}).then(setProgress);
-    readJson<string[]>(WISHLIST_KEY, []).then(setWishlist);
-  }, []);
-  const mine = books.filter((book) => progress[book.id] !== undefined || wishlist.includes(book.id));
-  return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
-      <Text style={styles.pageTitle}>Biblioteca</Text>
-      <Text style={styles.pageSub}>Continue de onde parou, importe seus arquivos e organize suas leituras.</Text>
-      <View style={styles.importCard}>
-        <View style={styles.duoHeader}>
-          <Upload size={19} color={colors.accent} />
-          <Text style={styles.duoTitle}>Importar PDF ou EPUB</Text>
-        </View>
-        <Text style={styles.body}>Arquivos seus, para ler aqui e na sala de leitura em dupla.</Text>
-        <View style={styles.inlineRow}>
-          <TextInput
-            style={[styles.input, styles.flexInput]}
-            value={fileName}
-            onChangeText={setFileName}
-            placeholder="Nome do arquivo (ex.: meu-livro.pdf)"
-            placeholderTextColor={colors.muted}
-          />
-          <Pressable
-            style={styles.secondaryButton}
-            onPress={() => {
-              if (fileName.trim()) setImported([...imported, fileName.trim()]);
-              setFileName('');
-            }}
-          >
-            <Text style={styles.secondaryButtonText}>Importar</Text>
-          </Pressable>
-        </View>
-        {imported.map((name) => (
-          <Text key={name} style={styles.importedLine}>• {name}</Text>
-        ))}
-      </View>
-      {mine.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Library size={28} color={colors.muted} />
-          <Text style={styles.emptyTitle}>Sua biblioteca está vazia</Text>
-          <Text style={styles.body}>Escolha um livro grátis na loja e ele aparece aqui com seu progresso.</Text>
-          <Pressable style={styles.primaryButton} onPress={onGoStore}>
-            <Text style={styles.primaryButtonText}>Ver livros grátis</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <Section title="Da sua biblioteca" data={mine} onOpenBook={onOpenBook} progress={progress} />
-      )}
-      <Section title="Livros gratuitos para começar" data={books.slice(0, 12)} onOpenBook={onOpenBook} />
-    </ScrollView>
-  );
-}
-
 export function StoreScreen({ onOpenBook }: { onOpenBook: (book: Book) => void }) {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('Todos');
@@ -715,6 +657,7 @@ export function ReaderScreen({ book, onBack }: { book: Book; onBack: () => void 
     readJson<Record<string, number>>(PROGRESS_KEY, {}).then(async (all) => {
       await AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify({ ...all, [book.id]: progress }));
     });
+    recordReading(book.id);
   }, [book.id, progress]);
   const fontFamily = fontName === 'Inter' ? fonts.ui : fonts.brand;
   return (

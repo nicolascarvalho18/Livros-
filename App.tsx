@@ -12,10 +12,10 @@ import {
   BookScreen,
   CommunityScreen,
   HomeScreen,
-  LibraryScreen,
   ReaderScreen,
   StoreScreen,
 } from './src/screens/Screens';
+import { LibraryScreen } from './src/screens/LibraryScreen';
 import { colors, fonts } from './src/theme';
 
 type Tab = 'home' | 'library' | 'store' | 'community' | 'account';
@@ -66,7 +66,7 @@ export default function App() {
       ) : book ? (
         <BookScreen book={book} onBack={() => setBook(null)} onRead={setReading} />
       ) : tab === 'library' ? (
-        <LibraryScreen onOpenBook={setBook} onGoStore={() => go('store')} />
+        <LibraryScreen onOpenBook={setBook} onRead={setReading} onGoStore={() => go('store')} onGoAccount={() => go('account')} />
       ) : tab === 'store' ? (
         <StoreScreen onOpenBook={setBook} />
       ) : tab === 'community' ? (
