@@ -35,7 +35,7 @@ export function useCoverWidth() {
 }
 
 export function BookCover({ book, width }: { book: Book; width: number }) {
-  const [uri, setUri] = useState<string | null | undefined>(coverCache.get(book.id));
+  const [uri, setUri] = useState<string | null | undefined>(book.coverUri ?? coverCache.get(book.id));
   const height = Math.round((width * 3) / 2);
   useEffect(() => {
     let alive = true;
@@ -55,7 +55,7 @@ export function BookCover({ book, width }: { book: Book; width: number }) {
   if (!uri) {
     // Fallback editorial discreto quando a Open Library não tem a capa.
     return (
-      <View style={[styles.fallback, { width, height }]}>
+      <View style={[styles.fallback, { width, height, backgroundColor: book.color }]}>
         <Text style={styles.fallbackAuthor} numberOfLines={2}>{book.author.toUpperCase()}</Text>
         <Text style={styles.fallbackTitle} numberOfLines={5}>{book.title}</Text>
         <Text style={styles.fallbackMark}>AURA</Text>
@@ -119,8 +119,8 @@ const styles = StyleSheet.create({
     padding: 10,
     justifyContent: 'space-between',
   },
-  fallbackAuthor: { color: colors.muted, fontFamily: fonts.uiSemiBold, fontSize: 9, letterSpacing: 1 },
-  fallbackTitle: { color: colors.text, fontFamily: fonts.brand, fontSize: 15, lineHeight: 19 },
+  fallbackAuthor: { color: '#E8DFD2', fontFamily: fonts.uiSemiBold, fontSize: 9, letterSpacing: 1 },
+  fallbackTitle: { color: '#F5F3EF', fontFamily: fonts.brand, fontSize: 15, lineHeight: 19 },
   fallbackMark: { color: colors.accent, fontFamily: fonts.brand, fontSize: 11, letterSpacing: 2 },
   title: { color: colors.text, fontFamily: fonts.uiSemiBold, fontSize: 13, lineHeight: 17, marginTop: 8 },
   author: { color: colors.muted, fontFamily: fonts.ui, fontSize: 12, marginTop: 2 },

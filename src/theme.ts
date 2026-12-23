@@ -1,11 +1,11 @@
 export const colors = {
-  bg: '#101114',
-  surface: '#18191D',
-  surfaceAlt: '#1E1F24',
-  accent: '#FF8A00',
-  text: '#F5F5F5',
-  muted: '#A5A5AD',
-  border: '#303137',
+  bg: '#121315',
+  surface: '#1B1C1F',
+  surfaceAlt: '#222327',
+  accent: '#FF8500',
+  text: '#F5F3EF',
+  muted: '#A3A3A3',
+  border: '#303136',
 };
 
 export const fonts = {

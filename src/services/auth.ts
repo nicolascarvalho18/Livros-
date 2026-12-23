@@ -64,3 +64,11 @@ export async function addPost(post: CommunityPost) {
   const posts = await listPosts();
   await AsyncStorage.setItem(POSTS_KEY, JSON.stringify([post, ...posts]));
 }
+
+/** Alterna o perfil da conta (leitor/autor) sem criar outra conta. */
+export async function setRole(email: string, role: 'reader' | 'author'): Promise<User | null> {
+  const users = await readUsers();
+  const next = users.map((user) => (user.email === email ? { ...user, role } : user));
+  await AsyncStorage.setItem(USERS_KEY, JSON.stringify(next));
+  return next.find((user) => user.email === email) ?? null;
+}

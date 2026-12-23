@@ -1,4 +1,10 @@
-export type Book = { id: string; title: string; author: string; price: number; free: boolean; shelf: string; synopsis: string; pages: number; language: string; color: string };
+export type BookChapter = { id: string; title: string; text: string };
+export type Book = {
+  id: string; title: string; author: string; price: number; free: boolean; shelf: string;
+  synopsis: string; pages: number; language: string; color: string;
+  isbn?: string; edition?: string; independent?: boolean; coverUri?: string;
+  subtitle?: string; publishedAt?: number; authorEmail?: string; chapters?: BookChapter[];
+};
 // Catálogo inicial da AURA: só livros gratuitos de domínio público, para ler dentro do app.
 export const books: Book[] = [
   { id: 'livro-1', title: "Dom Casmurro", author: "Machado de Assis", price: 0, free: true, shelf: "Romance", synopsis: "Ciúme, memória e a dúvida que atravessa gerações.", pages: 256, language: 'Português', color: '#173F35' },

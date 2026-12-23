@@ -30,6 +30,7 @@ import { currentUser, logout, type User } from '../services/auth';
 import { colors, fonts } from '../theme';
 import { AuthScreen } from './AuthScreen';
 import { recordReading } from '../services/library';
+import { recordReadEvent } from '../services/catalog';
 
 const WISHLIST_KEY = 'aura:wishlist';
 const PROGRESS_KEY = 'aura:progress';
@@ -407,7 +408,7 @@ export function StoreScreen({ onOpenBook }: { onOpenBook: (book: Book) => void }
   );
 }
 
-export function AccountScreen({ onAuthStateChange }: { onAuthStateChange?: (loggedIn: boolean) => void }) {
+export function AccountScreen({ onAuthStateChange, onOpenAuthorCenter }: { onAuthStateChange?: (loggedIn: boolean) => void; onOpenAuthorCenter?: () => void }) {
   const [user, setUser] = useState<User | null>(null);
   const [code, setCode] = useState('');
   useEffect(() => {
@@ -438,8 +439,15 @@ export function AccountScreen({ onAuthStateChange }: { onAuthStateChange?: (logg
           </Pressable>
         </View>
         <View style={styles.importCard}>
-          <Text style={styles.duoTitle}>Publicar meu livro</Text>
-          <Text style={styles.body}>Compartilhe seu livro com a comunidade, com capa, descrição, páginas e PDF.</Text>
+          <Text style={styles.duoTitle}>Central do Autor</Text>
+          <Text style={styles.body}>
+            {user.role === 'author'
+              ? 'Publique obras, acompanhe leitores e gerencie seus capítulos.'
+              : 'Ative o modo Autor na mesma conta e publique suas histórias na Loja e na Comunidade.'}
+          </Text>
+          <Pressable style={styles.primaryButton} onPress={onOpenAuthorCenter}>
+            <Text style={styles.primaryButtonText}>Abrir Central do Autor</Text>
+          </Pressable>
         </View>
         <Pressable
           style={styles.secondaryButtonWide}
@@ -568,6 +576,9 @@ export function ReaderScreen({ book, onBack }: { book: Book; onBack: () => void 
     });
     recordReading(book.id);
   }, [book.id, progress]);
+  useEffect(() => {
+    currentUser().then((user) => recordReadEvent(book.id, user?.email ?? 'visitante'));
+  }, [book.id]);
   const fontFamily = fontName === 'Inter' ? fonts.ui : fonts.brand;
   return (
     <View style={[styles.readerRoot, { backgroundColor: palette.bg }]}>
@@ -587,7 +598,9 @@ export function ReaderScreen({ book, onBack }: { book: Book; onBack: () => void 
           <Text style={[styles.readerChapter, { color: palette.text, fontFamily }]}>{book.title}</Text>
           <Text style={[styles.readerAuthor, { color: palette.muted }]}>{book.author} · página {page} de {book.pages}</Text>
           <Text style={{ color: palette.text, fontFamily, fontSize, lineHeight: fontSize * lineHeight }}>
-            {book.synopsis}
+            {book.chapters && book.chapters.length > 0
+              ? book.chapters.map((chapter) => `${chapter.title}\n\n${chapter.text}`).join('\n\n\n')
+              : book.synopsis}
             {'\n\n'}
             Esta é a tela de leitura da AURA. O texto completo dos clássicos de domínio público entra aqui, com
             conforto para os olhos, progresso salvo automaticamente e controles discretos que somem com um toque na

@@ -9,13 +9,9 @@ import { books, type Book } from './src/data/books';
 import { AuraChat } from './src/components/AuraChat';
 import { SplashScreen } from './src/components/SplashScreen';
 import { currentUser } from './src/services/auth';
-import {
-  AccountScreen,
-  BookScreen,
-  HomeScreen,
-  ReaderScreen,
-  StoreScreen,
-} from './src/screens/Screens';
+import { AccountScreen, HomeScreen, ReaderScreen } from './src/screens/Screens';
+import { BookDetailScreen, StoreScreen } from './src/screens/StoreScreen';
+import { AuthorCenter } from './src/screens/AuthorCenter';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { CommunityScreen } from './src/screens/CommunityScreen';
 import { colors, fonts } from './src/theme';
@@ -43,6 +39,7 @@ export default function App() {
   const [book, setBook] = useState<Book | null>(null);
   const [reading, setReading] = useState<Book | null>(null);
   const [accountLoggedIn, setAccountLoggedIn] = useState<boolean | null>(null);
+  const [authorCenter, setAuthorCenter] = useState(false);
   const [booting, setBooting] = useState(true);
   const [splashLeaving, setSplashLeaving] = useState(false);
   const bootStartedAt = useRef(Date.now());
@@ -78,6 +75,7 @@ export default function App() {
   function go(next: Tab) {
     setBook(null);
     setReading(null);
+    setAuthorCenter(false);
     setTab(next);
   }
 
@@ -87,19 +85,26 @@ export default function App() {
       {reading ? (
         <ReaderScreen book={reading} onBack={() => setReading(null)} />
       ) : book ? (
-        <BookScreen book={book} onBack={() => setBook(null)} onRead={setReading} />
+        <BookDetailScreen book={book} onBack={() => setBook(null)} onRead={setReading} onOpenBook={setBook} />
+      ) : authorCenter ? (
+        <AuthorCenter
+          onBackToReader={() => setAuthorCenter(false)}
+          onGoAccount={() => go('account')}
+          onGoCommunity={() => go('community')}
+          onOpenBook={setBook}
+        />
       ) : tab === 'library' ? (
         <LibraryScreen onOpenBook={setBook} onRead={setReading} onGoStore={() => go('store')} onGoAccount={() => go('account')} />
       ) : tab === 'store' ? (
-        <StoreScreen onOpenBook={setBook} />
+        <StoreScreen onOpenBook={setBook} onGoAccount={() => go('account')} onOpenAuthorCenter={() => setAuthorCenter(true)} />
       ) : tab === 'community' ? (
         <CommunityScreen onOpenBook={setBook} onGoAccount={() => go('account')} />
       ) : tab === 'account' ? (
-        <AccountScreen onAuthStateChange={setAccountLoggedIn} />
+        <AccountScreen onAuthStateChange={setAccountLoggedIn} onOpenAuthorCenter={() => setAuthorCenter(true)} />
       ) : (
         <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
       )}
-      {!booting && !reading && !(tab === 'account' && accountLoggedIn === false) && (
+      {!booting && !reading && !authorCenter && !(tab === 'account' && accountLoggedIn === false) && (
         <AuraChat
           onOpenBook={(id) => {
             const found = books.find((item) => item.id === id);
@@ -107,7 +112,7 @@ export default function App() {
           }}
         />
       )}
-      {!booting && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
+      {!booting && !authorCenter && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
       <View style={styles.tabBar}>
         {tabs.map((item) => {
           const Icon = item.icon;
