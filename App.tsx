@@ -118,6 +118,7 @@ export default function App() {
       )}
       {!booting && !reading && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false) && (
         <AuraChat
+          compact={tab === 'store' && !book}
           onOpenBook={(id) => {
             const found = books.find((item) => item.id === id);
             if (found) setBook(found);

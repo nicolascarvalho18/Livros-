@@ -53,12 +53,25 @@ export function BookCover({ book, width }: { book: Book; width: number }) {
     return <View style={[styles.skeleton, { width, height }]} accessibilityLabel={`Carregando capa de ${book.title}`} />;
   }
   if (!uri) {
-    // Fallback editorial discreto quando a Open Library não tem a capa.
+    // Composição editorial tipográfica quando não há capa real disponível:
+    // fundo escuro de livraria, lombada na cor da obra e tipografia de capa.
+    const titleSize = Math.max(12, Math.min(22, Math.round(width * 0.13)));
     return (
-      <View style={[styles.fallback, { width, height, backgroundColor: book.color }]}>
-        <Text style={styles.fallbackAuthor} numberOfLines={2}>{book.author.toUpperCase()}</Text>
-        <Text style={styles.fallbackTitle} numberOfLines={5}>{book.title}</Text>
-        <Text style={styles.fallbackMark}>AURA</Text>
+      <View style={[styles.fallback, { width, height }]}>
+        <View style={[styles.fallbackSpine, { backgroundColor: book.color }]} />
+        <View style={styles.fallbackBody}>
+          <Text style={styles.fallbackAuthor} numberOfLines={2}>
+            {book.author.toUpperCase()}
+          </Text>
+          <View style={styles.fallbackRule} />
+          <Text
+            style={[styles.fallbackTitle, { fontSize: titleSize, lineHeight: titleSize + 4 }]}
+            numberOfLines={6}
+          >
+            {book.title}
+          </Text>
+          <Text style={styles.fallbackMark}>AURA</Text>
+        </View>
       </View>
     );
   }
@@ -108,20 +121,30 @@ export function BookCard({
 }
 
 const styles = StyleSheet.create({
-  card: { marginRight: 12 },
-  cover: { borderRadius: 4, backgroundColor: colors.surface },
-  skeleton: { borderRadius: 4, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
-  fallback: {
-    borderRadius: 4,
-    backgroundColor: colors.surface,
+  card: { marginRight: 12, flexShrink: 0, minWidth: 0 },
+  cover: { borderRadius: 8, backgroundColor: colors.surface, aspectRatio: 2 / 3 },
+  skeleton: {
+    borderRadius: 8,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 10,
-    justifyContent: 'space-between',
+    aspectRatio: 2 / 3,
   },
-  fallbackAuthor: { color: '#E8DFD2', fontFamily: fonts.uiSemiBold, fontSize: 9, letterSpacing: 1 },
-  fallbackTitle: { color: '#F5F3EF', fontFamily: fonts.brand, fontSize: 15, lineHeight: 19 },
-  fallbackMark: { color: colors.accent, fontFamily: fonts.brand, fontSize: 11, letterSpacing: 2 },
+  fallback: {
+    borderRadius: 8,
+    backgroundColor: '#17181B',
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    aspectRatio: 2 / 3,
+  },
+  fallbackSpine: { width: 5, flexShrink: 0 },
+  fallbackBody: { flex: 1, minWidth: 0, padding: 10, justifyContent: 'space-between' },
+  fallbackAuthor: { color: '#C9BFA9', fontFamily: fonts.uiSemiBold, fontSize: 8, letterSpacing: 1 },
+  fallbackRule: { width: 22, height: 2, borderRadius: 1, backgroundColor: colors.accent, marginVertical: 6 },
+  fallbackTitle: { color: '#F5F3EF', fontFamily: fonts.brand, flex: 1 },
+  fallbackMark: { color: colors.accent, fontFamily: fonts.brand, fontSize: 10, letterSpacing: 2 },
   title: { color: colors.text, fontFamily: fonts.uiSemiBold, fontSize: 13, lineHeight: 17, marginTop: 8 },
   author: { color: colors.muted, fontFamily: fonts.ui, fontSize: 12, marginTop: 2 },
   free: { color: colors.accent, fontFamily: fonts.uiSemiBold, fontSize: 12, marginTop: 3 },

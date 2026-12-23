@@ -4,7 +4,7 @@ import { Send, Sparkles, X } from 'lucide-react-native';
 import { books } from '../data/books';
 import { colors, fonts } from '../theme';
 
-export function AuraChat({ onOpenBook }: { onOpenBook?: (id: string) => void }) {
+export function AuraChat({ onOpenBook, compact = false }: { onOpenBook?: (id: string) => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [answer, setAnswer] = useState('Oi! Me pede um livro: romance, suspense, poesia, grátis...');
@@ -36,15 +36,19 @@ export function AuraChat({ onOpenBook }: { onOpenBook?: (id: string) => void }) 
 
   if (!open) {
     return (
-      <Pressable style={styles.fab} onPress={() => setOpen(true)} accessibilityLabel="Perguntar à Aura">
+      <Pressable
+        style={[styles.fab, compact && styles.fabCompact]}
+        onPress={() => setOpen(true)}
+        accessibilityLabel="Perguntar à Aura"
+      >
         <Sparkles size={20} color={colors.accent} />
-        <Text style={styles.fabText}>Aura</Text>
+        {!compact && <Text style={styles.fabText}>Aura</Text>}
       </Pressable>
     );
   }
 
   return (
-    <View style={styles.panel}>
+    <View style={[styles.panel, compact && styles.panelCompact]}>
       <View style={styles.panelHeader}>
         <View style={styles.panelTitleRow}>
           <Sparkles size={18} color={colors.accent} />
@@ -99,6 +103,22 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   fabText: { color: colors.text, fontFamily: fonts.uiSemiBold, fontSize: 14 },
+  // Na Loja, botão circular compacto acima da navegação, sem cobrir capas/botões.
+  fabCompact: {
+    right: 16,
+    bottom: 88,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  panelCompact: { bottom: 146 },
   panel: {
     position: 'absolute',
     right: 16,
