@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
   sideItemText: { color: c.muted, fontFamily: fonts.uiMedium, fontSize: 14 },
   sideItemTextActive: { color: c.accent },
   page: { flex: 1, backgroundColor: c.bg },
-  pageContent: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 170, maxWidth: 1280, width: '100%', alignSelf: 'center' },
+  pageContent: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 148, maxWidth: 1280, width: '100%', alignSelf: 'center' },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   logo: { color: c.text, fontFamily: fonts.brand, fontSize: 27, letterSpacing: 1 },
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: c.text, fontFamily: fonts.uiBold, fontSize: 14 },
-  title: { color: c.text, fontFamily: fonts.brand, fontSize: 34, marginTop: 22 },
+  title: { color: c.text, fontFamily: fonts.brand, fontSize: 32, lineHeight: 38, marginTop: 18 },
   subtitle: { color: c.muted, fontFamily: fonts.ui, fontSize: 15, marginTop: 5 },
   searchBox: {
     flexDirection: 'row',

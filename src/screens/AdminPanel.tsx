@@ -137,7 +137,7 @@ export function AdminPanel({
   }
 
   const stats: { label: string; value: number; icon: typeof Users }[] = [
-    { label: 'Contas neste aparelho', value: users.length, icon: Users },
+    { label: 'Contas cadastradas', value: users.length, icon: Users },
     { label: 'Obras de autores', value: works.length, icon: PenLine },
     { label: 'Obras publicadas', value: publishedWorks, icon: BookOpen },
     { label: 'Em análise', value: worksByStatus('em-analise'), icon: Flag },
@@ -158,8 +158,7 @@ export function AdminPanel({
         <Text style={styles.title}>Painel do Administrador</Text>
       </View>
       <Text style={styles.body}>
-        Controle total sobre os dados deste aparelho: contas, obras, publicações, clubes e avaliações. Com o
-        backend no ar, este painel passa a enxergar todos os usuários de verdade, com validação no servidor.
+        Controle total da AURA: contas, obras, publicações, clubes e avaliações. Por enquanto o painel enxerga o que está salvo neste aparelho; com a conta na nuvem, enxerga todos os usuários.
       </Text>
 
       <View style={styles.modeRow}>
@@ -215,7 +214,7 @@ export function AdminPanel({
 
           <Text style={styles.sectionTitle}>Contas cadastradas</Text>
           {users.length === 0 ? (
-            <Text style={styles.body}>Nenhuma conta cadastrada neste aparelho ainda.</Text>
+            <Text style={styles.body}>Nenhuma conta cadastrada ainda.</Text>
           ) : (
             users.map((user) => (
               <View key={user.email} style={styles.rowCard}>
@@ -232,7 +231,7 @@ export function AdminPanel({
 
           <Text style={styles.sectionTitle}>Obras de autores</Text>
           {works.length === 0 ? (
-            <Text style={styles.body}>Nenhuma obra de autor neste aparelho ainda.</Text>
+            <Text style={styles.body}>Nenhuma obra de autor ainda.</Text>
           ) : (
             works.map((work) => (
               <View key={work.id} style={styles.rowCard}>
@@ -284,7 +283,7 @@ export function AdminPanel({
 
           <Text style={styles.sectionTitle}>Publicações da comunidade</Text>
           {posts.length === 0 ? (
-            <Text style={styles.body}>Nenhuma publicação neste aparelho ainda.</Text>
+            <Text style={styles.body}>Nenhuma publicação ainda.</Text>
           ) : (
             posts.map((post) => (
               <View key={post.id} style={styles.rowCard}>
@@ -369,7 +368,7 @@ export function AdminPanel({
 
           <Text style={styles.sectionTitle}>Avaliações de livros</Text>
           {reviews.length === 0 ? (
-            <Text style={styles.body}>Nenhuma avaliação neste aparelho ainda.</Text>
+            <Text style={styles.body}>Nenhuma avaliação ainda.</Text>
           ) : (
             reviews.map((review) => {
               const book = books.find((item) => item.id === review.bookId);
@@ -416,11 +415,11 @@ export function AdminPanel({
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.bg },
-  content: { padding: 20, paddingBottom: 110, maxWidth: 860, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 96, maxWidth: 860, width: '100%', alignSelf: 'center' },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 14 },
   linkText: { color: c.accent, fontFamily: fonts.uiSemiBold, fontSize: 15 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  title: { color: c.text, fontFamily: fonts.brand, fontSize: 30 },
+  title: { color: c.text, fontFamily: fonts.brand, fontSize: 32, lineHeight: 38 },
   body: { color: c.muted, fontFamily: fonts.ui, fontSize: 14, lineHeight: 20, marginTop: 8 },
   notice: { color: c.accent, fontFamily: fonts.uiSemiBold, fontSize: 14, marginTop: 14 },
   modeRow: { flexDirection: 'row', gap: 8, marginTop: 18 },

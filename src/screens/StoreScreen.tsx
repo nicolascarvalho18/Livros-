@@ -767,9 +767,9 @@ export function StoreScreen({
                 <Text style={[styles.emptyTitle, webText]}>Nenhum livro por aqui ainda</Text>
                 <Text style={styles.body}>
                   {shortcut === 'Autores' || shortcut === 'Lançamentos'
-                    ? 'Ainda não há obras de autores independentes neste aparelho. Publique a primeira na Central do Autor.'
+                    ? 'Ainda não há obras de autores independentes por aqui. Publique a primeira na Central do Autor.'
                     : shortcut === 'Mais lidos'
-                      ? 'Ainda não há avaliações de leitores neste aparelho para montar essa lista.'
+                      ? 'Ainda não há avaliações de leitores para montar essa lista.'
                       : 'Ajuste a busca ou limpe os filtros para ver o catálogo inteiro.'}
                 </Text>
                 {(shortcut === 'Autores' || shortcut === 'Lançamentos') && (
@@ -1077,7 +1077,7 @@ export function BookDetailScreen({
       <Text style={styles.detailSectionTitle}>Avaliações dos leitores</Text>
       {bookReviews.length === 0 ? (
         <Text style={styles.body}>
-          Ainda sem avaliações neste aparelho. Seja a primeira pessoa a avaliar.
+          Ainda sem avaliações. Seja a primeira pessoa a avaliar.
         </Text>
       ) : (
         bookReviews.map((review) => (
@@ -1127,7 +1127,7 @@ const styles = StyleSheet.create({
   page: { flex: 1, minWidth: 0, backgroundColor: colors.bg },
   pageContent: {
     paddingHorizontal: PAGE_PADDING,
-    paddingBottom: 168,
+    paddingBottom: 120,
     maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
@@ -1160,7 +1160,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     minWidth: 0,
   },
-  pageTitle: { color: colors.text, fontFamily: fonts.brand, fontSize: 34, lineHeight: 40 },
+  pageTitle: { color: colors.text, fontFamily: fonts.brand, fontSize: 32, lineHeight: 38 },
   pageSubtitle: { color: colors.muted, fontFamily: fonts.ui, fontSize: 14, marginTop: 2 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 14, flexShrink: 0 },
   iconButton: { padding: 4 },

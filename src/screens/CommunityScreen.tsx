@@ -63,6 +63,7 @@ import {
   type PostType,
 } from '../services/community';
 import { fonts } from '../theme';
+import { EntrePaginasBanner } from './EntrePaginas';
 
 // Paleta da Comunidade (referência do usuário)
 const c = {
@@ -105,9 +106,11 @@ function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 export function CommunityScreen({
   onOpenBook,
   onGoAccount,
+  onOpenEntrePaginas,
 }: {
   onOpenBook: (book: Book) => void;
   onGoAccount: () => void;
+  onOpenEntrePaginas?: () => void;
 }) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1024;
@@ -148,7 +151,7 @@ export function CommunityScreen({
         setLibrary(lib);
         setProgress(prog);
       } catch {
-        setError('Não foi possível carregar a comunidade neste aparelho. Feche e abra de novo.');
+        setError('Não foi possível carregar a comunidade agora. Feche e abra de novo.');
       } finally {
         setLoading(false);
       }
@@ -272,7 +275,7 @@ export function CommunityScreen({
           <Pressable
             style={styles.iconButton}
             accessibilityLabel="Notificações"
-            onPress={() => setNotice('Sem notificações novas por aqui. Quando alguém interagir com você neste aparelho, aparece aqui.')}
+            onPress={() => setNotice('Sem notificações novas por aqui. Quando alguém interagir com você, aparece aqui.')}
           >
             <Bell size={20} color={c.text} />
           </Pressable>
@@ -317,6 +320,9 @@ export function CommunityScreen({
           </Pressable>
         ))}
       </ScrollView>
+      {!!onOpenEntrePaginas && tab === 'para-voce' && !openClubId && !profileEmail && (
+        <EntrePaginasBanner onOpen={onOpenEntrePaginas} />
+      )}
       {!!notice && (
         <Pressable style={styles.notice} onPress={() => setNotice('')}>
           <Text style={styles.noticeText}>{notice}</Text>
@@ -469,7 +475,7 @@ export function CommunityScreen({
                       updateMyProfile({ reports: [...myProfile.reports, post.id] });
                     }
                     setMenuPostId(null);
-                    setNotice('Denúncia registrada neste aparelho. Com o backend, ela vai para a moderação da AURA.');
+                    setNotice('Denúncia registrada. A moderação da AURA vai olhar com calma.');
                   }}
                 >
                   <Flag size={16} color={c.text} />
@@ -495,7 +501,7 @@ export function CommunityScreen({
                         if (!requireLogin('bloquear usuários') || !myProfile) return;
                         updateMyProfile({ blocked: [...myProfile.blocked, post.authorEmail] });
                         setMenuPostId(null);
-                        setNotice(`${post.authorName} bloqueado neste aparelho.`);
+                        setNotice(`${post.authorName} bloqueado. Vocês não se veem mais por aqui.`);
                       }}
                     >
                       <EyeOff size={16} color={c.text} />
@@ -527,7 +533,7 @@ export function CommunityScreen({
             accessibilityLabel="Compartilhar"
             onPress={() =>
               Share.share({ message: `${post.authorName} na AURA: ${post.text}` }).catch(() =>
-                setNotice('Compartilhamento não disponível neste aparelho.'),
+                setNotice('Compartilhamento não disponível agora.'),
               )
             }
           >
@@ -685,8 +691,7 @@ export function CommunityScreen({
       <Text style={styles.blockTitle}>Descubra novos autores brasileiros</Text>
       {authors.length === 0 ? (
         <Text style={styles.mutedText}>
-          Nenhum autor cadastrado neste aparelho ainda. Autores que criarem conta como autor aparecem aqui — com o
-          backend, autores de verdade de todo o Brasil.
+          Nenhum autor por aqui ainda. Autores que criarem conta como autor aparecem nesta lista.
         </Text>
       ) : (
         authors.map((author) => {
@@ -736,8 +741,8 @@ export function CommunityScreen({
         <Text style={styles.bodyText}>{club.description}</Text>
         <Text style={styles.mutedText}>
           {club.members.length === 0
-            ? 'Nenhum participante ainda neste aparelho.'
-            : `${club.members.length} participante${club.members.length > 1 ? 's' : ''} neste aparelho.`}
+            ? 'Nenhum participante ainda. Seja a primeira pessoa a entrar.'
+            : `${club.members.length} participante${club.members.length > 1 ? 's' : ''} no clube.`}
         </Text>
         <View style={styles.rulesBox}>
           <Text style={styles.rulesTitle}>Regras do clube</Text>
@@ -783,7 +788,7 @@ export function CommunityScreen({
 
   function renderProfile(email: string) {
     const person = users.find((item) => item.email === email);
-    if (!person) return <Text style={styles.mutedText}>Perfil não encontrado neste aparelho.</Text>;
+    if (!person) return <Text style={styles.mutedText}>Perfil não encontrado.</Text>;
     const profile = profileOf(profiles, email);
     const mine = user?.email === email;
     const personPosts = posts.filter((post) => post.authorEmail === email && !post.hidden);
@@ -843,7 +848,7 @@ export function CommunityScreen({
               ))
             ) : (
               <Text style={styles.mutedText}>
-                {mine ? 'Nenhuma leitura em andamento. Abra um livro grátis e comece.' : 'Biblioteca guardada neste aparelho até o backend entrar.'}
+                {mine ? 'Nenhuma leitura em andamento. Abra um livro grátis e comece.' : 'A biblioteca desta pessoa é privada por enquanto.'}
               </Text>
             )}
             <Text style={styles.blockTitle}>Livros lidos</Text>
@@ -852,7 +857,7 @@ export function CommunityScreen({
                 ? finishedBooks.length === 0
                   ? 'Nenhum livro concluído ainda.'
                   : finishedBooks.map((book) => book.title).join(' · ')
-                : 'Contagem disponível com o backend.'}
+                : 'As leituras desta pessoa são privadas por enquanto.'}
             </Text>
             {mine && library && library.collections.length > 0 && (
               <>
@@ -941,7 +946,7 @@ export function CommunityScreen({
                 ? user
                   ? 'Siga leitores e autores para ver as publicações deles aqui.'
                   : 'Crie sua conta para seguir leitores e autores.'
-                : 'Publique uma resenha, recomende um livro ou compartilhe sua obra. Com o backend, leitores de outros aparelhos entram aqui também.'
+                : 'Publique uma resenha, recomende um livro ou compartilhe sua obra com a comunidade.'
             }
           />
         ) : (
@@ -1267,7 +1272,7 @@ function Composer({
       const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf' });
       if (!result.canceled && result.assets?.[0]) setPdfName(result.assets[0].name);
     } catch {
-      setMessage('Não foi possível abrir o seletor de arquivos neste aparelho.');
+      setMessage('Não foi possível abrir o seletor de arquivos agora.');
     }
   }
   async function pickImage() {
@@ -1275,7 +1280,7 @@ function Composer({
       const result = await DocumentPicker.getDocumentAsync({ type: 'image/*' });
       if (!result.canceled && result.assets?.[0]) setImageUri(result.assets[0].uri);
     } catch {
-      setMessage('Não foi possível abrir o seletor de imagens neste aparelho.');
+      setMessage('Não foi possível abrir o seletor de imagens agora.');
     }
   }
 
@@ -1484,7 +1489,7 @@ function Composer({
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.bg },
   centered: { alignItems: 'center', justifyContent: 'center', gap: 12 },
-  pageContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 110 },
+  pageContent: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 96 },
   desktopContent: { paddingHorizontal: 24 },
   desktopRow: { flexDirection: 'row', gap: 28, maxWidth: 1280, alignSelf: 'center', width: '100%' },
   leftColumn: { width: 220, gap: 16, paddingTop: 6 },
@@ -1498,7 +1503,7 @@ const styles = StyleSheet.create({
   iconButton: { padding: 6 },
   avatar: { backgroundColor: c.surfaceAlt, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: c.accent, fontFamily: fonts.brand },
-  title: { color: c.text, fontFamily: fonts.brand, fontSize: 32, marginTop: 16 },
+  title: { color: c.text, fontFamily: fonts.brand, fontSize: 32, lineHeight: 38, marginTop: 14 },
   subtitle: { color: c.muted, fontFamily: fonts.ui, fontSize: 15, marginTop: 4 },
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface,

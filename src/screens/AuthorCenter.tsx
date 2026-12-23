@@ -556,7 +556,7 @@ export function AuthorCenter({
             )}
             <Text style={styles.body}>
               Obras protegidas sem autorização não podem ser publicadas. Denúncias de direitos são registradas para
-              moderação; a validação no servidor chega com o backend da AURA.
+              moderação da AURA.
             </Text>
           </View>
         )}
@@ -609,7 +609,7 @@ export function AuthorCenter({
             style={styles.secondaryButton}
             onPress={async () => {
               await upsertWork({ ...editing, status: editing.status === 'publicado' ? 'publicado' : 'rascunho' });
-              setMessage('Rascunho salvo neste aparelho. Só você vê seus rascunhos.');
+              setMessage('Rascunho salvo. Só você vê seus rascunhos.');
             }}
           >
             <Text style={styles.secondaryButtonText}>Salvar rascunho</Text>
@@ -723,8 +723,8 @@ export function AuthorCenter({
               ))}
             </View>
             <Text style={styles.body}>
-              {chartData.reduce((a, b) => a + b, 0)} leituras registradas nos últimos {period} dias, neste aparelho.
-              Métricas de outros aparelhos chegam com o backend.
+              {chartData.reduce((a, b) => a + b, 0)} leituras registradas nos últimos {period} dias.
+              Suas métricas ficam salvas neste aparelho por enquanto.
             </Text>
           </View>
         );
@@ -834,8 +834,7 @@ export function AuthorCenter({
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Configurações</Text>
             <Text style={styles.body}>
-              Conta de autor ativa neste aparelho. Rascunhos são privados e só você edita suas obras; a validação no
-              servidor e a moderação completa chegam com o backend da AURA.
+              Sua conta de autor está ativa. Rascunhos são privados, só você edita suas obras, e suas informações ficam salvas neste aparelho por enquanto.
             </Text>
             <Pressable style={styles.secondaryButton} onPress={() => setSection('financeiro')}>
               <Wallet size={18} color={colors.text} />
@@ -944,7 +943,7 @@ export function AuthorCenter({
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
   page: { flex: 1, backgroundColor: colors.bg },
-  pageContent: { paddingHorizontal: 16, paddingBottom: 130, maxWidth: 1100, width: '100%', alignSelf: 'center' },
+  pageContent: { paddingHorizontal: 16, paddingBottom: 112, maxWidth: 1100, width: '100%', alignSelf: 'center' },
   center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   sidebar: {

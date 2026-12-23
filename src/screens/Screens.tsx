@@ -29,6 +29,7 @@ import { BookCard, BookCover, useCoverWidth } from '../components/BookCard';
 import { currentUser, isAdmin, logout, type User } from '../services/auth';
 import { colors, fonts } from '../theme';
 import { AuthScreen } from './AuthScreen';
+import { EntrePaginasBanner } from './EntrePaginas';
 import { recordReading } from '../services/library';
 import { recordReadEvent } from '../services/catalog';
 
@@ -132,123 +133,16 @@ function Section({
   );
 }
 
-function DuoSection() {
-  const [code, setCode] = useState('');
-  const [room, setRoom] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [meDone, setMeDone] = useState(false);
-  const [partnerDone, setPartnerDone] = useState(false);
-  const [chat, setChat] = useState<string[]>([]);
-  const [chatText, setChatText] = useState('');
-
-  function createRoom() {
-    const generated = Math.random().toString(36).slice(2, 8).toUpperCase();
-    setRoom(generated);
-    setPage(1);
-    setMeDone(false);
-    setPartnerDone(false);
-  }
-  function joinRoom() {
-    if (code.trim().length >= 4) {
-      setRoom(code.trim().toUpperCase());
-      setPage(1);
-    }
-  }
-  function finishPage() {
-    setMeDone(true);
-    // A dupla confirma em seguida; a página só vira com os dois prontos.
-    setTimeout(() => setPartnerDone(true), 900);
-  }
-  useEffect(() => {
-    if (meDone && partnerDone) {
-      const timer = setTimeout(() => {
-        setPage((current) => current + 1);
-        setMeDone(false);
-        setPartnerDone(false);
-      }, 700);
-      return () => clearTimeout(timer);
-    }
-  }, [meDone, partnerDone]);
-
-  return (
-    <View style={styles.duoCard}>
-      <View style={styles.duoHeader}>
-        <Users size={20} color={colors.accent} />
-        <Text style={styles.duoTitle}>Leitura em dupla</Text>
-      </View>
-      <Text style={styles.body}>
-        Leiam o mesmo livro, na mesma página. A página só avança quando todos confirmarem que terminaram.
-      </Text>
-      {!room ? (
-        <>
-          <Pressable style={styles.primaryButton} onPress={createRoom}>
-            <Text style={styles.primaryButtonText}>Criar sala de leitura</Text>
-          </Pressable>
-          <View style={styles.inlineRow}>
-            <TextInput
-              style={[styles.input, styles.flexInput]}
-              value={code}
-              onChangeText={setCode}
-              placeholder="Código da sala"
-              placeholderTextColor={colors.muted}
-              autoCapitalize="characters"
-            />
-            <Pressable style={styles.secondaryButton} onPress={joinRoom}>
-              <Text style={styles.secondaryButtonText}>Entrar</Text>
-            </Pressable>
-          </View>
-        </>
-      ) : (
-        <>
-          <Text style={styles.roomCode}>Sala {room} · página {page}</Text>
-          <Text style={styles.body}>Convide sua dupla com esse código. Progresso sincronizado entre os participantes.</Text>
-          <View style={styles.participants}>
-            <Text style={styles.participant}>{meDone ? '✓' : '○'} Você {meDone ? 'terminou' : 'lendo'}</Text>
-            <Text style={styles.participant}>{partnerDone ? '✓' : '○'} Sua dupla {partnerDone ? 'terminou' : 'lendo'}</Text>
-          </View>
-          <Pressable style={[styles.primaryButton, meDone && styles.buttonDisabled]} onPress={finishPage} disabled={meDone}>
-            <Text style={styles.primaryButtonText}>{meDone ? 'Aguardando sua dupla' : 'Terminei a página'}</Text>
-          </Pressable>
-          <View style={styles.chatBox}>
-            {chat.map((line, index) => (
-              <Text key={index} style={styles.chatLine}>{line}</Text>
-            ))}
-            <View style={styles.inlineRow}>
-              <TextInput
-                style={[styles.input, styles.flexInput]}
-                value={chatText}
-                onChangeText={setChatText}
-                placeholder="Chat privado da sala"
-                placeholderTextColor={colors.muted}
-              />
-              <Pressable
-                style={styles.secondaryButton}
-                onPress={() => {
-                  if (chatText.trim()) setChat([...chat, `Você: ${chatText.trim()}`]);
-                  setChatText('');
-                }}
-              >
-                <MessageCircle size={18} color={colors.text} />
-              </Pressable>
-            </View>
-          </View>
-          <Pressable onPress={() => setRoom(null)}>
-            <Text style={styles.linkText}>Encerrar sala</Text>
-          </Pressable>
-        </>
-      )}
-    </View>
-  );
-}
-
 export function HomeScreen({
   onOpenBook,
   onGoAccount,
   onGoStore,
+  onOpenEntrePaginas,
 }: {
   onOpenBook: (book: Book) => void;
   onGoAccount: () => void;
   onGoStore: () => void;
+  onOpenEntrePaginas?: () => void;
 }) {
   const [user, setUser] = useState<User | null>(null);
   const [query, setQuery] = useState('');
@@ -346,7 +240,7 @@ export function HomeScreen({
             ))}
           </ScrollView>
 
-          <DuoSection />
+          {!!onOpenEntrePaginas && <EntrePaginasBanner onOpen={onOpenEntrePaginas} />}
           <Section title="Mais de Machado de Assis" subtitle="Clássicos brasileiros grátis" data={books.filter((book) => book.author === 'Machado de Assis')} onOpenBook={onOpenBook} />
           <Section title="Clássicos da literatura" data={[...byShelf('Contos'), ...byShelf('Teatro')]} onOpenBook={onOpenBook} />
           <Section title="Suspense e mistério" data={[...byShelf('Suspense'), ...byShelf('Terror')]} onOpenBook={onOpenBook} />
@@ -442,8 +336,7 @@ export function AccountScreen({ onAuthStateChange, onOpenAuthorCenter, onOpenAdm
           <View style={styles.importCard}>
             <Text style={styles.duoTitle}>Painel do Administrador</Text>
             <Text style={styles.body}>
-              Controle total deste aparelho: contas, obras de autores, publicações, clubes e avaliações, com
-              moderação completa.
+              Controle total da AURA: contas, obras de autores, publicações, clubes e avaliações, com moderação completa.
             </Text>
             <Pressable style={styles.primaryButton} onPress={onOpenAdmin}>
               <Text style={styles.primaryButtonText}>Abrir Painel do Administrador</Text>
@@ -557,7 +450,6 @@ export function BookScreen({
           <Text style={styles.detailValue}>Grátis</Text>
         </View>
       </View>
-      <DuoSection />
     </ScrollView>
   );
 }
@@ -614,10 +506,9 @@ export function ReaderScreen({ book, onBack }: { book: Book; onBack: () => void 
               ? book.chapters.map((chapter) => `${chapter.title}\n\n${chapter.text}`).join('\n\n\n')
               : book.synopsis}
             {'\n\n'}
-            Esta é a tela de leitura da AURA. O texto completo dos clássicos de domínio público entra aqui, com
-            conforto para os olhos, progresso salvo automaticamente e controles discretos que somem com um toque na
-            página. Ajuste fonte, tamanho, espaçamento e margens do seu jeito — e, quando quiser, leia em dupla com
-            quem você ama, página a página, sem ninguém ficar para trás.
+            Você está lendo a apresentação desta obra. O texto completo chega em breve à AURA — até lá,
+            ajuste fonte, tamanho, espaçamento e margens do seu jeito, e leia junto com quem você ama no
+            Entre Páginas, trecho a trecho, sem ninguém ficar para trás.
             {'\n\n'}
             Toque na página para mostrar ou esconder os controles. Use os botões abaixo para avançar: seu progresso
             fica guardado na biblioteca para continuar de onde parou.
@@ -700,7 +591,7 @@ export function ReaderScreen({ book, onBack }: { book: Book; onBack: () => void 
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.bg },
-  pageContent: { paddingHorizontal: 16, paddingBottom: 110, maxWidth: 1200, width: '100%', alignSelf: 'center' },
+  pageContent: { paddingHorizontal: 16, paddingBottom: 96, maxWidth: 1200, width: '100%', alignSelf: 'center' },
   header: { paddingTop: 14, paddingBottom: 6 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   brand: { color: colors.text, fontFamily: fonts.brand, fontSize: 26 },
@@ -855,7 +746,7 @@ const styles = StyleSheet.create({
   readerChapter: { fontSize: 30, lineHeight: 38, marginBottom: 10 },
   readerAuthor: { fontFamily: fonts.ui, fontSize: 13, marginBottom: 26 },
   readerNote: { fontFamily: fonts.ui, fontSize: 13, marginTop: 18 },
-  readerControls: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, padding: 16, paddingBottom: 86 },
+  readerControls: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, padding: 16, paddingBottom: 24 },
   progressRowReader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   progressTrack: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.border },
   progressFill: { height: 3, borderRadius: 2, backgroundColor: colors.accent },

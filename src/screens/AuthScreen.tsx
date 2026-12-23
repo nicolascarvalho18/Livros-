@@ -234,7 +234,7 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: User) 
         <Pressable
           style={styles.forgot}
           onPress={() =>
-            setMessage('A recuperação de senha por e-mail chega com o backend da AURA. Por enquanto, confira a senha e tente de novo.')
+            setMessage('A recuperação de senha por e-mail chega em breve. Por enquanto, confira a senha e tente de novo.')
           }
         >
           <Text style={styles.forgotText}>Esqueci minha senha</Text>

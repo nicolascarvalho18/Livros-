@@ -15,6 +15,7 @@ import { AuthorCenter } from './src/screens/AuthorCenter';
 import { AdminPanel } from './src/screens/AdminPanel';
 import { LibraryScreen } from './src/screens/LibraryScreen';
 import { CommunityScreen } from './src/screens/CommunityScreen';
+import { EntrePaginasScreen } from './src/screens/EntrePaginas';
 import { colors, fonts } from './src/theme';
 
 type Tab = 'home' | 'library' | 'store' | 'community' | 'account';
@@ -42,6 +43,7 @@ export default function App() {
   const [accountLoggedIn, setAccountLoggedIn] = useState<boolean | null>(null);
   const [authorCenter, setAuthorCenter] = useState(false);
   const [adminPanel, setAdminPanel] = useState(false);
+  const [entrePaginas, setEntrePaginas] = useState(false);
   const [booting, setBooting] = useState(true);
   const [splashLeaving, setSplashLeaving] = useState(false);
   const bootStartedAt = useRef(Date.now());
@@ -79,13 +81,16 @@ export default function App() {
     setReading(null);
     setAuthorCenter(false);
     setAdminPanel(false);
+    setEntrePaginas(false);
     setTab(next);
   }
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      {reading ? (
+      {entrePaginas ? (
+        <EntrePaginasScreen onBack={() => setEntrePaginas(false)} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
+      ) : reading ? (
         <ReaderScreen book={reading} onBack={() => setReading(null)} />
       ) : book ? (
         <BookDetailScreen book={book} onBack={() => setBook(null)} onRead={setReading} onOpenBook={setBook} />
@@ -110,22 +115,22 @@ export default function App() {
       ) : tab === 'store' ? (
         <StoreScreen onOpenBook={setBook} onGoAccount={() => go('account')} onOpenAuthorCenter={() => setAuthorCenter(true)} />
       ) : tab === 'community' ? (
-        <CommunityScreen onOpenBook={setBook} onGoAccount={() => go('account')} />
+        <CommunityScreen onOpenBook={setBook} onGoAccount={() => go('account')} onOpenEntrePaginas={() => setEntrePaginas(true)} />
       ) : tab === 'account' ? (
         <AccountScreen onAuthStateChange={setAccountLoggedIn} onOpenAuthorCenter={() => setAuthorCenter(true)} onOpenAdmin={() => setAdminPanel(true)} />
       ) : (
-        <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
+        <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} onOpenEntrePaginas={() => setEntrePaginas(true)} />
       )}
-      {!booting && !reading && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false) && (
+      {!booting && !reading && !entrePaginas && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false) && (
         <AuraChat
-          compact={tab === 'store' && !book}
+          compact
           onOpenBook={(id) => {
             const found = books.find((item) => item.id === id);
             if (found) setBook(found);
           }}
         />
       )}
-      {!booting && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
+      {!booting && !entrePaginas && !authorCenter && !adminPanel && !(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
       <View style={styles.tabBar}>
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -157,10 +162,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopColor: colors.border,
     borderTopWidth: 1,
-    paddingTop: 9,
-    paddingBottom: 12,
+    paddingTop: 8,
+    paddingBottom: 14,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 4 },
-  tabText: { color: colors.muted, fontFamily: fonts.uiMedium, fontSize: 11 },
+  tab: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  tabText: { color: colors.muted, fontFamily: fonts.uiMedium, fontSize: 11, textAlign: 'center' },
   tabActive: { color: colors.accent },
 });
