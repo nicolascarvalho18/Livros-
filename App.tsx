@@ -10,12 +10,12 @@ import { AuraChat } from './src/components/AuraChat';
 import {
   AccountScreen,
   BookScreen,
-  CommunityScreen,
   HomeScreen,
   ReaderScreen,
   StoreScreen,
 } from './src/screens/Screens';
 import { LibraryScreen } from './src/screens/LibraryScreen';
+import { CommunityScreen } from './src/screens/CommunityScreen';
 import { colors, fonts } from './src/theme';
 
 type Tab = 'home' | 'library' | 'store' | 'community' | 'account';
@@ -70,7 +70,7 @@ export default function App() {
       ) : tab === 'store' ? (
         <StoreScreen onOpenBook={setBook} />
       ) : tab === 'community' ? (
-        <CommunityScreen />
+        <CommunityScreen onOpenBook={setBook} onGoAccount={() => go('account')} />
       ) : tab === 'account' ? (
         <AccountScreen onAuthStateChange={setAccountLoggedIn} />
       ) : (

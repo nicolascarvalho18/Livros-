@@ -45,6 +45,12 @@ export async function currentUser(): Promise<User | null> {
   return users.find((user) => user.email === email) ?? null;
 }
 
+/** Contas cadastradas neste aparelho, só com dados públicos (sem senha). */
+export async function listUsers(): Promise<Omit<User, 'passwordHash'>[]> {
+  const users = await readUsers();
+  return users.map(({ name, email, role }) => ({ name, email, role }));
+}
+
 export async function logout() {
   await AsyncStorage.removeItem(SESSION_KEY);
 }

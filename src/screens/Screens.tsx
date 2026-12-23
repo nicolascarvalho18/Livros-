@@ -16,20 +16,17 @@ import {
   Bookmark,
   Check,
   ChevronRight,
-  Heart,
   Library,
   MessageCircle,
   MoreVertical,
   Plus,
   Search,
-  Share2,
-  Upload,
   Users,
 } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { books, type Book } from '../data/books';
 import { BookCard, BookCover, useCoverWidth } from '../components/BookCard';
-import { addPost, currentUser, listPosts, logout, type CommunityPost, type User } from '../services/auth';
+import { currentUser, logout, type User } from '../services/auth';
 import { colors, fonts } from '../theme';
 import { AuthScreen } from './AuthScreen';
 import { recordReading } from '../services/library';
@@ -406,94 +403,6 @@ export function StoreScreen({ onOpenBook }: { onOpenBook: (book: Book) => void }
           ))}
         </View>
       )}
-    </ScrollView>
-  );
-}
-
-export function CommunityScreen() {
-  const [user, setUser] = useState<User | null>(null);
-  const [posts, setPosts] = useState<CommunityPost[]>([]);
-  const [title, setTitle] = useState('');
-  const [text, setText] = useState('');
-  const [rights, setRights] = useState(false);
-  const [message, setMessage] = useState('');
-  const [liked, setLiked] = useState<string[]>([]);
-  useEffect(() => {
-    currentUser().then(setUser);
-    listPosts().then(setPosts);
-  }, []);
-  async function publish() {
-    if (!user) {
-      setMessage('Crie sua conta ou faça login para compartilhar com a comunidade.');
-      return;
-    }
-    if (!title.trim() || !text.trim()) {
-      setMessage('Preencha o título e a descrição do livro.');
-      return;
-    }
-    if (!rights) {
-      setMessage('Confirme que o livro é seu ou de domínio público para compartilhar o PDF.');
-      return;
-    }
-    const post: CommunityPost = { id: String(Date.now()), authorName: user.name, title: title.trim(), text: text.trim() };
-    await addPost(post);
-    setPosts([post, ...posts]);
-    setTitle('');
-    setText('');
-    setRights(false);
-    setMessage('Compartilhado com a comunidade. Obrigado por fazer a AURA crescer.');
-  }
-  const seedPosts: CommunityPost[] = [
-    { id: 'seed-1', authorName: 'Marina', title: 'Dom Casmurro', text: 'Traiu ou não traiu? Lendo em dupla, a discussão fica melhor ainda.' },
-    { id: 'seed-2', authorName: 'Rafael', title: 'O Cão dos Baskerville', text: 'O final me pegou de um jeito que precisei comentar na hora.' },
-  ];
-  return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
-      <Text style={styles.pageTitle}>Comunidade</Text>
-      <Text style={styles.pageSub}>Indique livros, compartilhe o seu em PDF e descubra o que o Brasil está lendo.</Text>
-      <View style={styles.importCard}>
-        <Text style={styles.duoTitle}>Compartilhar um livro</Text>
-        <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Título do livro" placeholderTextColor={colors.muted} />
-        <TextInput
-          style={[styles.input, styles.textArea]}
-          value={text}
-          onChangeText={setText}
-          placeholder="Do que o livro fala? Quantas páginas?"
-          placeholderTextColor={colors.muted}
-          multiline
-        />
-        <Pressable style={styles.checkRow} onPress={() => setRights(!rights)}>
-          <View style={[styles.checkBox, rights && styles.checkBoxActive]}>{rights && <Check size={14} color="#101114" />}</View>
-          <Text style={styles.body}>O livro é meu ou de domínio público e posso compartilhar o PDF</Text>
-        </Pressable>
-        {!!message && <Text style={styles.linkText}>{message}</Text>}
-        <Pressable style={styles.primaryButton} onPress={publish}>
-          <Text style={styles.primaryButtonText}>Compartilhar com a comunidade</Text>
-        </Pressable>
-      </View>
-      {[...posts, ...seedPosts].map((post) => (
-        <View key={post.id} style={styles.postCard}>
-          <Text style={styles.postTitle}>{post.authorName} compartilhou: {post.title}</Text>
-          <Text style={styles.body}>{post.text}</Text>
-          <View style={styles.postActions}>
-            <Pressable
-              style={styles.postAction}
-              onPress={() => setLiked(liked.includes(post.id) ? liked.filter((id) => id !== post.id) : [...liked, post.id])}
-            >
-              <Heart size={17} color={liked.includes(post.id) ? colors.accent : colors.muted} />
-              <Text style={styles.postActionText}>Curtir</Text>
-            </Pressable>
-            <View style={styles.postAction}>
-              <MessageCircle size={17} color={colors.muted} />
-              <Text style={styles.postActionText}>Comentar</Text>
-            </View>
-            <View style={styles.postAction}>
-              <Share2 size={17} color={colors.muted} />
-              <Text style={styles.postActionText}>Compartilhar</Text>
-            </View>
-          </View>
-        </View>
-      ))}
     </ScrollView>
   );
 }
