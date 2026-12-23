@@ -40,6 +40,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [book, setBook] = useState<Book | null>(null);
   const [reading, setReading] = useState<Book | null>(null);
+  const [accountLoggedIn, setAccountLoggedIn] = useState<boolean | null>(null);
 
   if (!fontsLoaded) {
     return (
@@ -71,11 +72,11 @@ export default function App() {
       ) : tab === 'community' ? (
         <CommunityScreen />
       ) : tab === 'account' ? (
-        <AccountScreen />
+        <AccountScreen onAuthStateChange={setAccountLoggedIn} />
       ) : (
         <HomeScreen onOpenBook={setBook} onGoAccount={() => go('account')} onGoStore={() => go('store')} />
       )}
-      {!reading && (
+      {!reading && !(tab === 'account' && accountLoggedIn === false) && (
         <AuraChat
           onOpenBook={(id) => {
             const found = books.find((item) => item.id === id);
@@ -83,6 +84,7 @@ export default function App() {
           }}
         />
       )}
+      {!(tab === 'account' && accountLoggedIn === false && !book && !reading) && (
       <View style={styles.tabBar}>
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -95,6 +97,7 @@ export default function App() {
           );
         })}
       </View>
+      )}
     </View>
   );
 }

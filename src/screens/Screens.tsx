@@ -29,8 +29,9 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { books, type Book } from '../data/books';
 import { BookCard, BookCover, useCoverWidth } from '../components/BookCard';
-import { addPost, currentUser, listPosts, login, logout, register, type CommunityPost, type User } from '../services/auth';
+import { addPost, currentUser, listPosts, logout, type CommunityPost, type User } from '../services/auth';
 import { colors, fonts } from '../theme';
+import { AuthScreen } from './AuthScreen';
 
 const WISHLIST_KEY = 'aura:wishlist';
 const PROGRESS_KEY = 'aura:progress';
@@ -555,27 +556,16 @@ export function CommunityScreen() {
   );
 }
 
-export function AccountScreen() {
+export function AccountScreen({ onAuthStateChange }: { onAuthStateChange?: (loggedIn: boolean) => void }) {
   const [user, setUser] = useState<User | null>(null);
-  const [mode, setMode] = useState<'register' | 'login'>('register');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [role, setRole] = useState<'reader' | 'author'>('reader');
-  const [message, setMessage] = useState('');
   useEffect(() => {
-    currentUser().then(setUser);
+    currentUser().then((found) => {
+      setUser(found);
+      onAuthStateChange?.(!!found);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  async function submit() {
-    try {
-      const logged = mode === 'register' ? await register(name, email, password, role) : await login(email, password);
-      setUser(logged);
-      setMessage('');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Não deu certo. Tente de novo.');
-    }
-  }
   if (user) {
     return (
       <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
@@ -605,6 +595,7 @@ export function AccountScreen() {
           onPress={async () => {
             await logout();
             setUser(null);
+            onAuthStateChange?.(false);
           }}
         >
           <Text style={styles.secondaryButtonText}>Sair da conta</Text>
@@ -613,40 +604,12 @@ export function AccountScreen() {
     );
   }
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
-      <Text style={styles.pageTitle}>{mode === 'register' ? 'Criar conta na AURA' : 'Entrar na AURA'}</Text>
-      <Text style={styles.pageSub}>Conta própria de leitor ou autor. Depois do cadastro, seu nome aparece no app e sua biblioteca fica salva.</Text>
-      {mode === 'register' && (
-        <>
-          <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Seu nome" placeholderTextColor={colors.muted} />
-          <View style={styles.inlineRow}>
-            <Pressable style={[styles.chip, role === 'reader' && styles.chipActive]} onPress={() => setRole('reader')}>
-              <Text style={[styles.chipText, role === 'reader' && styles.chipTextActive]}>Leitor</Text>
-            </Pressable>
-            <Pressable style={[styles.chip, role === 'author' && styles.chipActive]} onPress={() => setRole('author')}>
-              <Text style={[styles.chipText, role === 'author' && styles.chipTextActive]}>Autor</Text>
-            </Pressable>
-          </View>
-        </>
-      )}
-      <TextInput
-        style={styles.input}
-        value={email}
-        onChangeText={setEmail}
-        placeholder="E-mail"
-        placeholderTextColor={colors.muted}
-        autoCapitalize="none"
-        keyboardType="email-address"
-      />
-      <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Senha" placeholderTextColor={colors.muted} secureTextEntry />
-      {!!message && <Text style={styles.linkText}>{message}</Text>}
-      <Pressable style={styles.primaryButton} onPress={submit}>
-        <Text style={styles.primaryButtonText}>{mode === 'register' ? 'Criar minha conta' : 'Entrar'}</Text>
-      </Pressable>
-      <Pressable style={styles.secondaryButtonWide} onPress={() => setMode(mode === 'register' ? 'login' : 'register')}>
-        <Text style={styles.secondaryButtonText}>{mode === 'register' ? 'Já tenho conta' : 'Criar conta nova'}</Text>
-      </Pressable>
-    </ScrollView>
+    <AuthScreen
+      onAuthenticated={(logged) => {
+        setUser(logged);
+        onAuthStateChange?.(true);
+      }}
+    />
   );
 }
 
